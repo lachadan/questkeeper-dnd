@@ -1,0 +1,13 @@
+{
+  "name": "QuestKeeper — D&D Campaign Tracker",
+  "short_name": "QuestKeeper",
+  "description": "Kid-friendly D&D 5e/2024 Campaign Tracker, Shop Generator, Encounter Builder & Soundboard",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e2433",
+  "theme_color": "#2d6a4f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "questkeeper-icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
