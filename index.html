@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2d6a4f" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
   <title>QuestKeeper — D&D Campaign Tracker for Young Adventurers</title>
   <style>
     :root {
@@ -828,6 +832,112 @@
       font-size: 0.9rem;
     }
 
+    /* Player-Facing TV/Tablet View Mode */
+    .player-view-banner {
+      display: none;
+      background: linear-gradient(135deg, #2c5aa0, #4a3f8f);
+      color: #fff;
+      padding: 10px 22px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    body.player-view .player-view-banner { display: flex; }
+    body.player-view .dm-secret,
+    body.player-view .dm-only { display: none !important; }
+    body.player-view .turn-now-name { font-size: 2rem; }
+    body.player-view .init-row { padding: 15px 18px; font-size: 1.04rem; }
+
+    /* Gold, Badges, Milestones & Soundboard */
+    .chest-bar {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .milestone-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .gold-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+    .hero-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .hero-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .hero-badge-pill button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-weight: 800;
+      margin-left: 2px;
+      line-height: 1;
+    }
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .sound-btn {
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: left;
+      transition: all 0.12s;
+    }
+    .sound-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); transform: translateY(-1px); }
+    .encounter-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     @media (max-width: 860px) {
       .sidebar { position: fixed; left: -280px; transition: left 0.22s ease; }
       .sidebar.open { left: 0; }
@@ -853,7 +963,7 @@
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="brand-title">🐉 QuestKeeper</div>
+      <div class="brand-title"><img src="icon-192.png" alt="" style="width:32px; height:32px; border-radius:8px; object-fit:cover; box-shadow:0 2px 6px rgba(0,0,0,0.3);" /> QuestKeeper</div>
       <div class="brand-sub">D&amp;D Campaign Tracker • Kids Table Edition</div>
     </div>
 
@@ -921,19 +1031,27 @@
         <h1 class="page-title" id="pageTitle">Campaign Overview</h1>
       </div>
       <div class="topbar-tools">
-        <div class="search-box">
+        <div class="search-box dm-only">
           <span class="search-icon">🔍</span>
           <input type="search" id="globalSearch" placeholder="Search party, items, monsters..." />
         </div>
-        <button class="btn btn-accent btn-sm" data-action="quick-shop">🏪 Generate Shop</button>
-        <button class="btn btn-sm" data-action="open-drawer">🎲 Dice &amp; Quick Ref</button>
+        <button class="btn btn-sm" id="playerViewBtn" data-action="toggle-player-view" title="Hide DM secrets & monster HP for TV/Tablet display">👀 Player View</button>
+        <button class="btn btn-sm dm-only" data-action="open-sounds" title="Kid-friendly soundboard">🔊 Sounds</button>
+        <button class="btn btn-accent btn-sm dm-only" data-action="quick-shop">🏪 Shop</button>
+        <button class="btn btn-sm dm-only" id="cloudSyncBtn" data-action="open-sync" title="Sync campaign between Laptop & Phone">☁️ Sync</button>
+        <button class="btn btn-sm dm-only" data-action="open-drawer">🎲 Tools</button>
       </div>
     </header>
+
+    <div class="player-view-banner">
+      <span>👀 <strong>Player-Facing TV / Tablet View</strong> — DM secrets, traps, notes &amp; exact monster HP are safely hidden!</span>
+      <button class="btn btn-sm" style="background:#fff; color:#1e2433; border:none;" data-action="toggle-player-view">Exit Player View</button>
+    </div>
 
     <main class="content" id="appContent"></main>
   </div>
 
-  <!-- DM Tools Drawer (Dice / Sparks / Quick Ref) -->
+  <!-- DM Tools Drawer (Dice / Sounds / Sparks / Quick Ref) -->
   <aside class="drawer" id="toolsDrawer">
     <div class="drawer-header">
       <h3 style="font-family:var(--font-display)">🎲 DM Quick Tools</h3>
@@ -941,8 +1059,9 @@
     </div>
     <div class="drawer-tabs">
       <button class="drawer-tab active" data-action="drawer-tab" data-tab="dice">🎲 Dice</button>
+      <button class="drawer-tab" data-action="drawer-tab" data-tab="sounds">🔊 Sounds</button>
       <button class="drawer-tab" data-action="drawer-tab" data-tab="sparks">✨ Sparks</button>
-      <button class="drawer-tab" data-action="drawer-tab" data-tab="ref">📖 Quick Ref</button>
+      <button class="drawer-tab" data-action="drawer-tab" data-tab="ref">📖 Ref</button>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
@@ -969,10 +1088,12 @@
 
   <script src="compendium-data.js"></script>
   <script src="compendium-extra.js"></script>
+  <script src="features-pack.js"></script>
   <script>
     (() => {
       const STORAGE_KEY = 'questkeeper_dnd_v1';
       const DATA = window.QUESTKEEPER_DATA || { items: [], monsters: [], shopNames: {}, shopkeepers: [], quickRules: {} };
+      const FX = window.QUESTKEEPER_FEATURES || { SOUNDS: [], playSound: () => {}, isMuted: () => false, setMuted: () => {}, HERO_BADGES: [], buildEncounter: () => null, loadSyncConfig: () => ({}), saveSyncConfig: () => {} };
 
       const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
       const esc = (str) => String(str ?? '')
@@ -1034,9 +1155,11 @@
               speed: '35 ft',
               inspiration: true,
               spotlight: 1,
+              gold: 15,
+              badges: [{ id: 'animals', icon: '🦉', name: 'Friend to Animals' }],
               conditions: [],
               favoriteThing: 'Has a baby owl named Pip who steals shiny buttons',
-              inventory: 'Shortbow, 20 arrows, Glowing Acorn, 15 gp',
+              inventory: 'Shortbow, 20 arrows, Glowing Acorn',
               notes: 'Loves animal companions and exploring hidden trails.'
             },
             {
@@ -1055,9 +1178,11 @@
               speed: '30 ft',
               inspiration: false,
               spotlight: 1,
+              gold: 12,
+              badges: [{ id: 'shield', icon: '🛡️', name: 'Brave Shield' }],
               conditions: [],
               favoriteThing: 'Sparkly lightning breath & protecting friends with his shield',
-              inventory: 'Warhammer, Painted Dragon Shield, 12 gp, Honey Cakes',
+              inventory: 'Warhammer, Painted Dragon Shield, Honey Cakes',
               notes: 'Likes being the brave front-line hero.'
             },
             {
@@ -1076,9 +1201,11 @@
               speed: '25 ft',
               inspiration: true,
               spotlight: 0,
+              gold: 18,
+              badges: [{ id: 'silly', icon: '😂', name: 'Silliest Plan That Worked' }],
               conditions: [],
               favoriteThing: 'Casts Prestidigitation to make everything smell like pancakes',
-              inventory: 'Starry Spellbook, Wand of Bubbles, 18 gp',
+              inventory: 'Starry Spellbook, Wand of Bubbles',
               notes: 'Really enjoys riddles and clever magical pranks.'
             }
           ],
@@ -1182,6 +1309,9 @@
               nextPrep: 'Start right at the edge of the Whispering Woods. Let Lyra make a Survival check to spot the glowing trail!'
             }
           ],
+          partyGold: 50,
+          milestoneCurrent: 1,
+          milestoneGoal: 3,
           shops: [],
           initiative: { round: 1, activeIndex: 0, combatants: [] }
         };
@@ -1202,6 +1332,9 @@
           npcs: [],
           quests: [],
           sessions: [],
+          partyGold: 0,
+          milestoneCurrent: 0,
+          milestoneGoal: 3,
           shops: [],
           initiative: { round: 1, activeIndex: 0, combatants: [] }
         };
@@ -1211,16 +1344,20 @@
       let state = loadState();
       let currentView = 'dashboard';
       let shopTab = 'generator'; // 'generator' | 'compendium'
-      let drawerTab = 'dice'; // 'dice' | 'sparks' | 'ref'
+      let drawerTab = 'dice'; // 'dice' | 'sounds' | 'sparks' | 'ref'
+      let playerView = false;
       let searchQuery = '';
       let filterState = { locations: 'All', npcs: 'All', quests: 'All' };
       let itemFilters = { q: '', rarity: 'All', type: 'All', source: 'All', sort: 'name', kidOnly: false };
       let shopConfig = { shopType: 'curios', tier: 'village', count: 10, pricing: 'variance', source: 'All' };
+      let encConfig = { partySize: 4, partyLevel: 1, difficulty: 'standard', theme: 'forest' };
+      let lastEncounter = null;
       let currentShop = null;
       let rollHistory = [];
       let lastRoll = null;
       let lastSpark = 'Tap a generator above for an instant table idea!';
       let modalSubmitHandler = null;
+      let autoSyncTimer = null;
 
       function loadState() {
         try {
@@ -1252,6 +1389,17 @@
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             el.textContent = 'Saved locally at ' + time;
           }
+          const syncCfg = FX.loadSyncConfig();
+          if (syncCfg.autoSync && syncCfg.token && syncCfg.gistId) {
+            clearTimeout(autoSyncTimer);
+            autoSyncTimer = setTimeout(async () => {
+              try {
+                await FX.pushToGist(state, syncCfg);
+                const el2 = document.getElementById('saveStatus');
+                if (el2) el2.textContent = '☁️ Synced at ' + syncCfg.lastSynced;
+              } catch (e) { /* quiet auto-sync fail */ }
+            }, 1800);
+          }
         } catch (e) {
           console.warn('Could not save state:', e);
         }
@@ -1265,7 +1413,48 @@
         }
         if (!c.initiative) c.initiative = { round: 1, activeIndex: 0, combatants: [] };
         if (!Array.isArray(c.shops)) c.shops = [];
+        if (typeof c.partyGold !== 'number') c.partyGold = 0;
+        if (typeof c.milestoneCurrent !== 'number') c.milestoneCurrent = 0;
+        if (typeof c.milestoneGoal !== 'number' || c.milestoneGoal < 1) c.milestoneGoal = 3;
+        c.players.forEach(p => {
+          if (typeof p.gold !== 'number') p.gold = 0;
+          if (!Array.isArray(p.badges)) p.badges = [];
+        });
         return c;
+      }
+
+      function monsterHealthLabel(hp, maxHp) {
+        if (hp <= 0) return { cls: 'badge-neutral', text: '💫 Knocked Out / Fled!' };
+        const pct = maxHp > 0 ? hp / maxHp : 1;
+        if (pct > 0.75) return { cls: 'badge-green', text: '💚 Healthy' };
+        if (pct > 0.5) return { cls: 'badge-blue', text: '💛 Scratched' };
+        if (pct > 0.25) return { cls: 'badge-gold', text: '🧡 Bloodied' };
+        return { cls: 'badge-red', text: '❤️ Almost Down!' };
+      }
+
+      function renderMilestoneWidget(c) {
+        const cur = c.milestoneCurrent || 0;
+        const goal = c.milestoneGoal || 3;
+        const avgLvl = c.players.length ? Math.round(c.players.reduce((s, p) => s + (Number(p.level) || 1), 0) / c.players.length) : 1;
+        const pct = Math.min(100, Math.round((cur / goal) * 100));
+        return `
+          <div class="milestone-bar">
+            <div style="flex:1; min-width:220px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:0.86rem;">
+                <strong>🏆 Adventure Milestone Progress (Party Lvl ${avgLvl} → Lvl ${avgLvl + 1})</strong>
+                <span class="badge badge-gold">${cur} / ${goal} Milestones</span>
+              </div>
+              <div class="progress-track" style="height:10px;">
+                <div class="progress-fill" style="width:${pct}%; background:linear-gradient(90deg, var(--primary), var(--accent));"></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" class="dm-only">
+              <button class="btn btn-xs" data-action="milestone-delta" data-delta="-1">-1</button>
+              <button class="btn btn-xs btn-primary" data-action="milestone-delta" data-delta="1">＋1 Milestone</button>
+              <button class="btn btn-xs btn-accent" data-action="party-level-up">🎉 Party Level Up!</button>
+            </div>
+          </div>
+        `;
       }
 
       function getAllItems() {
@@ -1509,6 +1698,11 @@
               <div class="stat-value">${c.players.length}</div>
               <div class="stat-sub">${c.players.filter(p => p.inspiration).length} with Inspiration ⭐</div>
             </div>
+            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="party">
+              <div class="stat-label">Party Gold</div>
+              <div class="stat-value">🪙 ${(c.partyGold + c.players.reduce((s, p) => s + (p.gold || 0), 0)).toLocaleString()}</div>
+              <div class="stat-sub">${c.partyGold} gp in shared chest</div>
+            </div>
             <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="shop">
               <div class="stat-label">Item Vault</div>
               <div class="stat-value">${getAllItems().length}</div>
@@ -1529,12 +1723,9 @@
               <div class="stat-value">${activeQuests.length}</div>
               <div class="stat-sub">${c.quests.filter(q => q.status === 'Completed').length} completed</div>
             </div>
-            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="sessions">
-              <div class="stat-label">Sessions Logged</div>
-              <div class="stat-value">${c.sessions.length}</div>
-              <div class="stat-sub">${lastSession ? 'Latest: #' + lastSession.number : 'Ready for Session 1!'}</div>
-            </div>
           </div>
+
+          ${renderMilestoneWidget(c)}
 
           <div class="grid-2">
             <div class="card">
@@ -1595,8 +1786,9 @@
                     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
                       <span class="badge badge-green">❤️ ${p.hp}/${p.maxHp} HP</span>
                       <span class="badge badge-blue">🛡️ AC ${p.ac}</span>
-                      <span class="badge badge-neutral">👁️ PP ${p.pp}</span>
+                      <span class="badge badge-gold">🪙 ${p.gold || 0} gp</span>
                       ${p.inspiration ? `<span class="badge badge-gold">⭐ Inspired</span>` : ''}
+                      ${(p.badges || []).length ? `<span class="badge badge-purple">🏅 ${p.badges.length} Badge${p.badges.length === 1 ? '' : 's'}</span>` : ''}
                     </div>
                   </div>
                 `).join('')}
@@ -1899,12 +2091,28 @@
           <div class="section-header">
             <div>
               <h2>Party Roster (${c.players.length})</h2>
-              <div style="font-size:0.85rem; color:var(--text-muted)">Track HP, Inspiration stars, spotlight moments, pets, and loot in real time.</div>
+              <div style="font-size:0.85rem; color:var(--text-muted)">Track HP, Gold, Hero Badges, Inspiration stars, spotlight moments, pets, and loot.</div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" class="dm-only">
               ${c.players.length ? `<button class="btn" data-action="long-rest">⛺ Long Rest (Heal All)</button>` : ''}
               ${c.players.length ? `<button class="btn" data-action="reset-spotlight">🌟 Reset Spotlight</button>` : ''}
               <button class="btn btn-primary" data-action="add-player">＋ Add Player / Character</button>
+            </div>
+          </div>
+
+          ${renderMilestoneWidget(c)}
+
+          <div class="chest-bar">
+            <div>
+              <div class="detail-label">Shared Party Treasure Chest</div>
+              <div style="font-family:var(--font-display); font-size:1.35rem; font-weight:700;">💰 ${(c.partyGold || 0).toLocaleString()} gp</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" class="dm-only">
+              <button class="btn btn-xs" data-action="party-gold-delta" data-delta="-10">-10 gp</button>
+              <button class="btn btn-xs" data-action="party-gold-delta" data-delta="10">+10 gp</button>
+              <button class="btn btn-xs" data-action="party-gold-delta" data-delta="50">+50 gp</button>
+              <button class="btn btn-xs" data-action="party-gold-delta" data-delta="100">+100 gp</button>
+              ${c.players.length && (c.partyGold || 0) >= c.players.length ? `<button class="btn btn-xs btn-accent" data-action="split-party-gold">➗ Split Evenly to Heroes</button>` : ''}
             </div>
           </div>
 
@@ -1912,7 +2120,7 @@
             <div class="empty-state">
               <div class="empty-state-icon">🧙‍♂️</div>
               <h3>Your adventuring party awaits!</h3>
-              <p style="margin-bottom:14px;">Add each kid's name, character name, class, HP, AC, Passive Perception, and favorite quirk or pet.</p>
+              <p style="margin-bottom:14px;">Add each kid's name, character name, class, HP, AC, Passive Perception, Gold, and favorite quirk or pet.</p>
               <button class="btn btn-primary" data-action="add-player">＋ Add First Player</button>
             </div>
           ` : `
@@ -1921,6 +2129,7 @@
                 const pct = p.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((p.hp / p.maxHp) * 100))) : 0;
                 const barColor = pct > 50 ? 'var(--primary)' : pct > 25 ? 'var(--accent)' : 'var(--danger)';
                 const conds = Array.isArray(p.conditions) ? p.conditions : [];
+                const badges = Array.isArray(p.badges) ? p.badges : [];
                 return `
                   <div class="card">
                     <div class="char-header">
@@ -1932,7 +2141,7 @@
                           <div class="char-meta">Level ${esc(p.level)} ${esc(p.species)} ${esc(p.charClass)}</div>
                         </div>
                       </div>
-                      <button class="btn btn-xs" data-action="edit-player" data-id="${esc(p.id)}">✏️ Edit</button>
+                      <button class="btn btn-xs dm-only" data-action="edit-player" data-id="${esc(p.id)}">✏️ Edit</button>
                     </div>
 
                     <div class="stat-boxes">
@@ -1962,7 +2171,7 @@
                       <div class="hp-bar-track">
                         <div class="hp-bar-fill" style="width:${pct}%; background:${barColor}"></div>
                       </div>
-                      <div class="hp-controls">
+                      <div class="hp-controls dm-only">
                         <button class="hp-btn-dmg" data-action="hp-delta" data-id="${esc(p.id)}" data-delta="-5">-5</button>
                         <button class="hp-btn-dmg" data-action="hp-delta" data-id="${esc(p.id)}" data-delta="-1">-1</button>
                         <button class="hp-btn-heal" data-action="hp-delta" data-id="${esc(p.id)}" data-delta="1">+1</button>
@@ -1971,23 +2180,43 @@
                       </div>
                     </div>
 
+                    <div class="gold-row">
+                      <strong>🪙 Gold Pouch: ${(p.gold || 0).toLocaleString()} gp</strong>
+                      <div style="display:flex; gap:4px;" class="dm-only">
+                        <button class="btn btn-xs" data-action="hero-gold" data-id="${esc(p.id)}" data-delta="-5">-5</button>
+                        <button class="btn btn-xs" data-action="hero-gold" data-id="${esc(p.id)}" data-delta="-1">-1</button>
+                        <button class="btn btn-xs" data-action="hero-gold" data-id="${esc(p.id)}" data-delta="5">+5</button>
+                        <button class="btn btn-xs" data-action="hero-gold" data-id="${esc(p.id)}" data-delta="10">+10</button>
+                      </div>
+                    </div>
+
                     <div class="kid-toggles">
                       <button class="toggle-chip ${p.inspiration ? 'lit-gold' : ''}" data-action="toggle-inspiration" data-id="${esc(p.id)}">
                         ${p.inspiration ? '⭐ Inspiration: YES' : '☆ Give Inspiration'}
                       </button>
-                      <button class="toggle-chip ${p.spotlight > 0 ? 'lit-purple' : ''}" data-action="inc-spotlight" data-id="${esc(p.id)}">
+                      <button class="toggle-chip ${p.spotlight > 0 ? 'lit-purple' : ''} dm-only" data-action="inc-spotlight" data-id="${esc(p.id)}">
                         🌟 Spotlight: ${p.spotlight || 0} (+1)
                       </button>
+                    </div>
+
+                    <div class="hero-badges-row">
+                      ${badges.map(b => `
+                        <span class="hero-badge-pill">
+                          ${esc(b.icon || '🏅')} ${esc(b.name)}
+                          <button class="dm-only" data-action="remove-badge" data-id="${esc(p.id)}" data-bid="${esc(b.id)}" title="Remove badge">×</button>
+                        </span>
+                      `).join('')}
+                      <button class="btn btn-xs dm-only" data-action="award-badge" data-id="${esc(p.id)}">🏅 + Badge</button>
                     </div>
 
                     <div class="conditions-row">
                       ${conds.map(cond => `
                         <span class="cond-tag">
                           ${esc(cond)}
-                          <button data-action="remove-condition" data-id="${esc(p.id)}" data-cond="${esc(cond)}">×</button>
+                          <button class="dm-only" data-action="remove-condition" data-id="${esc(p.id)}" data-cond="${esc(cond)}">×</button>
                         </span>
                       `).join('')}
-                      <select class="btn btn-xs" style="font-weight:600" data-action="add-condition" data-id="${esc(p.id)}">
+                      <select class="btn btn-xs dm-only" style="font-weight:600" data-action="add-condition" data-id="${esc(p.id)}">
                         <option value="">+ Status</option>
                         ${COMMON_CONDITIONS.filter(x => !conds.includes(x)).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}
                       </select>
@@ -2001,9 +2230,9 @@
                     ` : ''}
 
                     ${p.inventory ? `<div style="font-size:0.85rem"><strong>🎒 Cool Loot &amp; Gear:</strong> ${esc(p.inventory)}</div>` : ''}
-                    ${p.notes ? `<div style="font-size:0.84rem; color:var(--text-muted)"><strong>📝 DM Notes:</strong> ${esc(p.notes)}</div>` : ''}
+                    ${p.notes ? `<div class="dm-only" style="font-size:0.84rem; color:var(--text-muted)"><strong>📝 DM Notes:</strong> ${esc(p.notes)}</div>` : ''}
 
-                    <div class="card-actions">
+                    <div class="card-actions dm-only">
                       <button class="btn btn-xs btn-danger" data-action="delete-player" data-id="${esc(p.id)}">Delete</button>
                     </div>
                   </div>
@@ -2044,10 +2273,11 @@
             </div>
           ` : ''}
 
-          <div class="section-header">
+          <div class="section-header dm-only">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-primary" data-action="load-party-init">🛡️ Load Party</button>
-              <button class="btn" data-action="add-monster">👾 Add Monster / Stat Preset</button>
+              <button class="btn btn-accent" data-action="open-encounter-builder">🧸 Kid-Safe Encounter Builder</button>
+              <button class="btn" data-action="add-monster">👾 Add Monster / Preset</button>
               ${list.length ? `<button class="btn" data-action="roll-all-init">🎲 Roll All Init</button>` : ''}
               ${list.length ? `<button class="btn" data-action="sort-init">⬇️ Sort High→Low</button>` : ''}
             </div>
@@ -2058,10 +2288,11 @@
             <div class="empty-state">
               <div class="empty-state-icon">⚔️</div>
               <h3>Ready for Action!</h3>
-              <p style="margin-bottom:14px;">Click <strong>Load Party</strong> to pull all your kids' characters in, then pick from <strong>${(DATA.monsters || []).length} built-in 2024 monster &amp; companion stat presets</strong>!</p>
+              <p style="margin-bottom:14px;">Click <strong>Load Party</strong> to pull all your kids' characters in, then launch the <strong>🧸 Kid-Safe Encounter Builder</strong> or pick from <strong>${(DATA.monsters || []).length} built-in 2024 monster presets</strong>!</p>
               <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                 <button class="btn btn-primary" data-action="load-party-init">🛡️ Load Party into Initiative</button>
-                <button class="btn" data-action="add-monster">👾 Add Monster / Stat Preset</button>
+                <button class="btn btn-accent" data-action="open-encounter-builder">🧸 Kid-Safe Encounter Builder</button>
+                <button class="btn" data-action="add-monster">👾 Add Monster / Preset</button>
               </div>
             </div>
           ` : `
@@ -2069,11 +2300,15 @@
               ${list.map((comb, idx) => {
                 const isActive = idx === init.activeIndex;
                 const isDown = comb.hp <= 0;
+                const mh = monsterHealthLabel(comb.hp, comb.maxHp);
                 return `
                   <div class="init-row ${isActive ? 'active-turn' : ''} ${isDown ? 'is-defeated' : ''}">
                     <div style="text-align:center">
                       <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Init</div>
-                      <input type="number" class="init-score-input" value="${comb.initiative}" data-action="set-init-score" data-id="${esc(comb.id)}" />
+                      ${playerView
+                        ? `<div style="font-size:1.25rem; font-weight:800;">${comb.initiative}</div>`
+                        : `<input type="number" class="init-score-input" value="${comb.initiative}" data-action="set-init-score" data-id="${esc(comb.id)}" />`
+                      }
                     </div>
                     <div>
                       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
@@ -2082,23 +2317,29 @@
                         ${comb.playerName ? `<span style="font-size:0.85rem; color:var(--primary); font-weight:700;">(${esc(comb.playerName)})</span>` : ''}
                         ${isActive ? `<span class="badge badge-gold">ACTIVE</span>` : ''}
                       </div>
-                      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                      <div class="dm-only" style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
                         Mod: ${comb.initMod >= 0 ? '+' : ''}${comb.initMod}${comb.notes ? ' • ' + esc(comb.notes) : ''}
                       </div>
                     </div>
                     <div style="text-align:center">
-                      <span class="badge badge-blue">🛡️ AC ${comb.ac}</span>
+                      ${(!playerView || comb.isPlayer) ? `<span class="badge badge-blue">🛡️ AC ${comb.ac}</span>` : `<span class="badge badge-neutral">❓ AC</span>`}
                     </div>
                     <div>
-                      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                        <strong style="min-width:66px; font-size:0.9rem;">❤️ ${comb.hp}/${comb.maxHp}</strong>
-                        <button class="btn btn-xs hp-btn-dmg" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="-5">-5</button>
-                        <button class="btn btn-xs hp-btn-dmg" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="-1">-1</button>
-                        <button class="btn btn-xs hp-btn-heal" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="1">+1</button>
-                        <button class="btn btn-xs hp-btn-heal" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="5">+5</button>
-                      </div>
+                      ${(playerView && !comb.isPlayer) ? `
+                        <span class="badge ${mh.cls}" style="font-size:0.86rem; padding:5px 11px;">${mh.text}</span>
+                      ` : `
+                        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                          <strong style="min-width:66px; font-size:0.9rem;">❤️ ${comb.hp}/${comb.maxHp}</strong>
+                          <span class="dm-only" style="display:inline-flex; gap:4px;">
+                            <button class="btn btn-xs hp-btn-dmg" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="-5">-5</button>
+                            <button class="btn btn-xs hp-btn-dmg" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="-1">-1</button>
+                            <button class="btn btn-xs hp-btn-heal" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="1">+1</button>
+                            <button class="btn btn-xs hp-btn-heal" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="5">+5</button>
+                          </span>
+                        </div>
+                      `}
                     </div>
-                    <div style="display:flex; gap:5px;">
+                    <div class="dm-only" style="display:flex; gap:5px;">
                       <button class="btn btn-xs" data-action="set-active-turn" data-idx="${idx}" title="Jump to this turn">▶</button>
                       <button class="btn btn-xs btn-danger" data-action="remove-init" data-id="${esc(comb.id)}" title="Remove">✕</button>
                     </div>
@@ -2513,6 +2754,28 @@
               </div>
             </div>
           `;
+        } else if (drawerTab === 'sounds') {
+          const isMuted = FX.isMuted();
+          body.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="detail-label">Kid-Table Soundboard</div>
+                <div style="font-size:0.78rem; color:var(--text-muted)">100% offline Web Audio effects!</div>
+              </div>
+              <button class="btn btn-sm ${isMuted ? 'btn-danger' : 'btn-primary'}" data-action="toggle-mute">
+                ${isMuted ? '🔇 Muted' : '🔊 Sound ON'}
+              </button>
+            </div>
+            <div class="sound-grid">
+              ${(FX.SOUNDS || []).map(s => `
+                <button class="sound-btn" data-action="play-sound" data-sound="${esc(s.id)}">${esc(s.label)}</button>
+              `).join('')}
+            </div>
+            <div class="detail-box">
+              <div class="detail-label">Auto-Magic Sounds</div>
+              <div>Nat 20s, Nat 1s, Shop Purchases, Hero Badges, and Party Level-Ups play automatically while Sound is ON!</div>
+            </div>
+          `;
         } else if (drawerTab === 'sparks') {
           body.innerHTML = `
             <div>
@@ -2600,34 +2863,247 @@
         modalSubmitHandler = null;
       }
 
-      function openGiveItemModal(itemName, priceText, onConfirm) {
+      function openGiveItemModal(itemName, priceGp, onConfirm) {
         const c = getCampaign();
         if (!c.players.length) {
           showToast('Add a player in Players & Party first to assign loot!');
           return;
         }
-        openModal(`Give "${itemName}" to a Hero`, `
+        const cost = Number(priceGp) || 0;
+        const hasCost = cost > 0;
+        openModal(hasCost ? `Buy / Give "${itemName}" (${formatPrice(cost)})` : `Give "${itemName}" to a Hero`, `
           <div class="field">
             <label>Choose Player / Character</label>
             <select name="playerId" required>
-              ${c.players.map(p => `<option value="${esc(p.id)}">${esc(p.avatar || '🛡️')} ${esc(p.charName)} (${esc(p.playerName)})</option>`).join('')}
+              ${c.players.map(p => `<option value="${esc(p.id)}">${esc(p.avatar || '🛡️')} ${esc(p.charName)} (${esc(p.playerName)}) — 🪙 ${p.gold || 0} gp</option>`).join('')}
             </select>
           </div>
+          ${hasCost ? `
+            <div class="field">
+              <label>How Are They Paying? (Price: ${formatPrice(cost)})</label>
+              <select name="payMode">
+                <option value="hero">🪙 Deduct from Hero's Gold Pouch</option>
+                <option value="party">💰 Deduct from Party Treasure Chest (${c.partyGold || 0} gp)</option>
+                <option value="free">🎁 Free Gift / Quest Reward (0 gp)</option>
+              </select>
+            </div>
+          ` : `<input type="hidden" name="payMode" value="free" />`}
           <div class="field">
-            <label>Note / Label (optional)</label>
-            <input name="note" value="${esc(priceText ? `${itemName} (${priceText})` : itemName)}" />
-            <span class="field-hint">This will be appended to the hero's Cool Loot &amp; Gear list.</span>
+            <label>Item Label in Inventory</label>
+            <input name="note" value="${esc(itemName)}" />
+            <span class="field-hint">Appended straight to the hero's Cool Loot &amp; Gear list.</span>
           </div>
         `, (fd) => {
           const p = c.players.find(x => x.id === fd.get('playerId'));
-          const entry = fd.get('note').trim() || itemName;
-          if (p) {
-            p.inventory = p.inventory ? `${p.inventory}, ${entry}` : entry;
-            if (onConfirm) onConfirm(p);
-            saveState();
-            render();
-            showToast(`🎁 Added ${itemName} to ${p.charName}'s gear!`);
+          if (!p) return;
+          const payMode = fd.get('payMode') || 'free';
+          const roundedCost = cost >= 1 ? Math.round(cost) : Math.round(cost * 100) / 100;
+          if (payMode === 'hero' && hasCost) {
+            if ((p.gold || 0) < roundedCost) {
+              if (!confirm(`${p.charName} only has ${p.gold || 0} gp (needs ${formatPrice(cost)}). Allow anyway and set their gold to 0 gp?`)) return;
+              p.gold = 0;
+            } else {
+              p.gold = Math.round(((p.gold || 0) - roundedCost) * 100) / 100;
+            }
+            FX.playSound('coins');
+          } else if (payMode === 'party' && hasCost) {
+            if ((c.partyGold || 0) < roundedCost) {
+              if (!confirm(`Party Chest only has ${c.partyGold || 0} gp (needs ${formatPrice(cost)}). Allow anyway and empty the chest?`)) return;
+              c.partyGold = 0;
+            } else {
+              c.partyGold = Math.round(((c.partyGold || 0) - roundedCost) * 100) / 100;
+            }
+            FX.playSound('coins');
+          } else {
+            FX.playSound('magic');
           }
+          const entry = fd.get('note').trim() || itemName;
+          p.inventory = p.inventory ? `${p.inventory}, ${entry}` : entry;
+          if (onConfirm) onConfirm(p);
+          saveState();
+          render();
+          showToast(`🎁 ${p.charName} received ${itemName}!`);
+        });
+      }
+
+      function openAwardBadgeModal(player) {
+        const earned = new Set((player.badges || []).map(b => b.name.toLowerCase()));
+        openModal(`🏅 Award Hero Badge to ${player.charName}`, `
+          <div class="field">
+            <label>Choose a Fun Kid-Table Badge</label>
+            <select name="preset">
+              <option value="">— Select a Hero Badge —</option>
+              ${(FX.HERO_BADGES || []).map(b =>
+                `<option value="${esc(b.icon + '|' + b.name)}" ${earned.has(b.name.toLowerCase()) ? 'disabled' : ''}>${esc(b.icon)} ${esc(b.name)} — ${esc(b.desc)}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div style="text-align:center; font-size:0.8rem; color:var(--text-muted); font-weight:700;">— OR MAKE A CUSTOM BADGE —</div>
+          <div class="form-grid">
+            <div class="field"><label>Custom Icon</label><input name="customIcon" value="🌟" maxlength="4" /></div>
+            <div class="field"><label>Custom Badge Title</label><input name="customName" placeholder="e.g., Pancakes Champion" /></div>
+          </div>
+        `, (fd) => {
+          const customName = (fd.get('customName') || '').trim();
+          const preset = fd.get('preset') || '';
+          let icon = '🏅', name = '';
+          if (customName) {
+            icon = (fd.get('customIcon') || '🌟').trim() || '🌟';
+            name = customName;
+          } else if (preset) {
+            [icon, name] = preset.split('|');
+          }
+          if (!name) return;
+          if (!Array.isArray(player.badges)) player.badges = [];
+          player.badges.push({ id: uid(), icon, name });
+          FX.playSound('badge');
+          saveState();
+          render();
+          showToast(`🏅 Awarded "${icon} ${name}" to ${player.charName}!`);
+        });
+      }
+
+      function openEncounterBuilderModal() {
+        const c = getCampaign();
+        if (c.players.length) {
+          encConfig.partySize = c.players.length;
+          encConfig.partyLevel = Math.max(1, Math.round(c.players.reduce((s, p) => s + (Number(p.level) || 1), 0) / c.players.length));
+        }
+        lastEncounter = FX.buildEncounter(DATA.monsters || [], encConfig);
+
+        const renderEncPreview = (enc) => !enc ? '' : `
+          <div class="encounter-box" id="encPreviewBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong>🎲 Balanced Encounter (${enc.totalFoes} Foe${enc.totalFoes === 1 ? '' : 's'})</strong>
+              <span class="badge badge-green">XP: ${enc.spent} / ${enc.budget} budget</span>
+            </div>
+            ${enc.groups.map(g => `
+              <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong>${g.count}× ${esc(g.monster.name)}</strong>
+                  <span class="badge badge-red">CR ${esc(g.monster.cr)} • HP ${g.monster.hp} • AC ${g.monster.ac}</span>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${esc(g.monster.notes)}</div>
+              </div>
+            `).join('')}
+            <div class="detail-box">
+              <div class="detail-label">🧸 Kid-Safe DM Tip</div>
+              <div>${esc(enc.twist)}</div>
+            </div>
+          </div>
+        `;
+
+        openModal('🧸 One-Click Kid-Safe Encounter Builder', `
+          <div class="form-grid">
+            <div class="field">
+              <label>Party Size (Heroes)</label>
+              <input type="number" name="partySize" id="encSize" min="1" max="8" value="${encConfig.partySize}" />
+            </div>
+            <div class="field">
+              <label>Average Hero Level</label>
+              <input type="number" name="partyLevel" id="encLevel" min="1" max="8" value="${encConfig.partyLevel}" />
+            </div>
+            <div class="field">
+              <label>Challenge Vibe</label>
+              <select name="difficulty" id="encDiff">
+                <option value="easy" ${encConfig.difficulty === 'easy' ? 'selected' : ''}>Easy &amp; Fun (Warmup)</option>
+                <option value="standard" ${encConfig.difficulty === 'standard' ? 'selected' : ''}>Standard Heroic (Balanced)</option>
+                <option value="boss" ${encConfig.difficulty === 'boss' ? 'selected' : ''}>Big Boss Battle! (Exciting)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Adventure Theme</label>
+              <select name="theme" id="encTheme">
+                <option value="forest" ${encConfig.theme === 'forest' ? 'selected' : ''}>🌲 Whispering Woods &amp; Beasts</option>
+                <option value="goblin" ${encConfig.theme === 'goblin' ? 'selected' : ''}>👺 Goblins, Kobolds &amp; Bandits</option>
+                <option value="spooky" ${encConfig.theme === 'spooky' ? 'selected' : ''}>👻 Spooky Magic &amp; Mimics</option>
+                <option value="dungeon" ${encConfig.theme === 'dungeon' ? 'selected' : ''}>🏰 Classic Dungeon Crawl</option>
+                <option value="dragon" ${encConfig.theme === 'dragon' ? 'selected' : ''}>🐉 Dragons &amp; Giants</option>
+                <option value="any" ${encConfig.theme === 'any' ? 'selected' : ''}>🎲 Surprise Mix (Any)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn" data-action="reroll-encounter">🎲 Roll Different Encounter</button>
+          <div id="encPreviewMount">${renderEncPreview(lastEncounter)}</div>
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.84rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" name="includeParty" checked /> Also load Party into Initiative &amp; roll everyone's Initiative
+          </label>
+        `, (fd) => {
+          if (!lastEncounter) return;
+          if (fd.get('includeParty') === 'on') {
+            c.players.forEach(p => {
+              if (!c.initiative.combatants.some(x => x.playerId === p.id)) {
+                const mod = parseInt(p.initMod, 10) || 0;
+                c.initiative.combatants.push({
+                  id: uid(), playerId: p.id, isPlayer: true, name: p.charName, playerName: p.playerName,
+                  hp: p.hp, maxHp: p.maxHp, ac: p.ac, initMod: mod,
+                  initiative: Math.floor(Math.random() * 20) + 1 + mod, notes: ''
+                });
+              }
+            });
+          }
+          lastEncounter.groups.forEach(g => {
+            for (let i = 1; i <= g.count; i++) {
+              const m = g.monster;
+              c.initiative.combatants.push({
+                id: uid(), isPlayer: false, name: g.count > 1 ? `${m.name} ${i}` : m.name,
+                playerName: '', hp: m.hp, maxHp: m.hp, ac: m.ac, initMod: m.initMod,
+                initiative: Math.floor(Math.random() * 20) + 1 + m.initMod,
+                notes: `CR ${m.cr} • ${m.notes}`
+              });
+            }
+          });
+          sortCombatants(c);
+          FX.playSound('roar');
+          saveState();
+          render();
+          showToast(`⚔️ Loaded ${lastEncounter.totalFoes} foes into Initiative!`);
+        });
+      }
+
+      function openCloudSyncModal() {
+        const cfg = FX.loadSyncConfig();
+        const setupCode = (cfg.token && cfg.gistId) ? btoa(JSON.stringify({ t: cfg.token, g: cfg.gistId })) : '';
+        openModal('☁️ Cloud Sync (Laptop ↔ Phone / Tablet)', `
+          <div class="detail-box">
+            <div class="detail-label">How Private GitHub Gist Sync Works</div>
+            <div>Saves your campaign privately to a secret GitHub Gist—free, encrypted, and works directly from <strong>lachadan.github.io/questkeeper-dnd/</strong> on your laptop, phone, and tablet!</div>
+          </div>
+          <div class="field">
+            <label>GitHub Personal Access Token (only needs <code>gist</code> scope)</label>
+            <input type="password" id="syncToken" name="token" value="${esc(cfg.token || '')}" placeholder="ghp_... or github_pat_..." />
+            <span class="field-hint">Create at GitHub → Settings → Developer Settings → Personal Access Tokens (Classic) → check ONLY <strong>gist</strong>. Stored locally in your browser only.</span>
+          </div>
+          <div class="field">
+            <label>Private Gist ID (leave blank on Laptop to auto-create!)</label>
+            <input id="syncGistId" name="gistId" value="${esc(cfg.gistId || '')}" placeholder="Auto-filled after first Push to Cloud" />
+          </div>
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.86rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="syncAuto" name="autoSync" ${cfg.autoSync ? 'checked' : ''} /> Auto-Push changes to Cloud when I edit
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-action="sync-push">⬆️ Push to Cloud</button>
+            <button type="button" class="btn btn-accent" data-action="sync-pull">⬇️ Pull from Cloud</button>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border)" />
+          <div class="field">
+            <label>📱 Quick Phone Transfer Code (Copy on Laptop → Paste on Phone)</label>
+            <div style="display:flex; gap:6px;">
+              <input id="syncCodeInput" value="${esc(setupCode)}" placeholder="Paste Phone Setup Code here..." />
+              <button type="button" class="btn btn-sm" data-action="copy-sync-code">📋 Copy</button>
+              <button type="button" class="btn btn-sm btn-primary" data-action="apply-sync-code">Apply</button>
+            </div>
+          </div>
+          ${cfg.lastSynced ? `<div style="font-size:0.8rem; color:var(--text-muted)">Last synced: ${esc(cfg.lastSynced)}</div>` : ''}
+        `, (fd) => {
+          const next = {
+            token: (fd.get('token') || '').trim(),
+            gistId: (fd.get('gistId') || '').trim(),
+            autoSync: fd.get('autoSync') === 'on',
+            lastSynced: cfg.lastSynced || ''
+          };
+          FX.saveSyncConfig(next);
+          showToast('☁️ Cloud Sync settings saved!');
         });
       }
 
@@ -2877,12 +3353,15 @@
             <div class="field"><label>Passive Perception</label><input type="number" name="pp" min="1" value="${esc(p.pp)}" /></div>
             <div class="field"><label>Initiative Mod</label><input type="number" name="initMod" value="${esc(p.initMod)}" /></div>
           </div>
-          <div class="form-grid">
+          <div class="form-grid-3">
             <div class="field"><label>Speed</label><input name="speed" value="${esc(p.speed || '30 ft')}" placeholder="30 ft" /></div>
+            <div class="field"><label>Gold Pouch (gp)</label><input type="number" step="0.1" min="0" name="gold" value="${esc(p.gold ?? 15)}" /></div>
             <div class="field">
               <label>Character Icon</label>
               <select name="avatar">${AVATAR_OPTIONS.map(ic => `<option value="${ic}" ${p.avatar === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select>
             </div>
+          </div>
+          <div class="form-grid">
             <div class="field full">
               <label>Pet, Companion, or Favorite Signature Move</label>
               <input name="favoriteThing" value="${esc(p.favoriteThing)}" placeholder="e.g., Baby wolf pup named Frosty; loves casting Firebolt" />
@@ -2914,8 +3393,10 @@
             pp: parseInt(fd.get('pp'), 10) || 10,
             initMod: parseInt(fd.get('initMod'), 10) || 0,
             speed: fd.get('speed').trim() || '30 ft',
+            gold: Math.max(0, parseFloat(fd.get('gold')) || 0),
             inspiration: existing ? !!existing.inspiration : false,
             spotlight: existing ? (existing.spotlight || 0) : 0,
+            badges: existing ? (existing.badges || []) : [],
             conditions: existing ? (existing.conditions || []) : [],
             favoriteThing: fd.get('favoriteThing').trim(),
             inventory: fd.get('inventory').trim(),
@@ -3174,6 +3655,8 @@
         }
 
         lastRoll = { detail, total, isCrit, isFumble };
+        if (isCrit) FX.playSound('nat20');
+        else if (isFumble) FX.playSound('nat1');
         rollHistory.unshift({ detail, total });
         rollHistory = rollHistory.slice(0, 12);
         renderDrawer();
@@ -3326,10 +3809,190 @@
               showToast(`🗺️ Saved ${currentShop.name} to Locations!`);
             }
             break;
+          case 'toggle-player-view':
+            playerView = !playerView;
+            document.body.classList.toggle('player-view', playerView);
+            const pvBtn = document.getElementById('playerViewBtn');
+            if (pvBtn) {
+              pvBtn.classList.toggle('btn-primary', playerView);
+              pvBtn.textContent = playerView ? '👀 Exit Player View' : '👀 Player View';
+            }
+            render();
+            showToast(playerView ? '👀 Player-Facing TV/Tablet View ON!' : 'DM View restored.');
+            break;
+          case 'open-sounds':
+            drawerTab = 'sounds';
+            renderDrawer();
+            document.getElementById('toolsDrawer').classList.add('open');
+            break;
+          case 'play-sound':
+            FX.playSound(el.dataset.sound);
+            break;
+          case 'toggle-mute':
+            FX.setMuted(!FX.isMuted());
+            renderDrawer();
+            break;
+          case 'open-sync':
+            openCloudSyncModal();
+            break;
+          case 'sync-push': {
+            const cfg = {
+              token: (document.getElementById('syncToken')?.value || '').trim(),
+              gistId: (document.getElementById('syncGistId')?.value || '').trim(),
+              autoSync: !!document.getElementById('syncAuto')?.checked
+            };
+            showToast('☁️ Pushing to GitHub Gist...');
+            FX.pushToGist(state, cfg).then(data => {
+              const gEl = document.getElementById('syncGistId');
+              if (gEl) gEl.value = data.id;
+              const codeEl = document.getElementById('syncCodeInput');
+              if (codeEl) codeEl.value = btoa(JSON.stringify({ t: cfg.token, g: data.id }));
+              showToast('☁️ Synced to Private GitHub Gist!');
+            }).catch(err => alert(err.message));
+            break;
+          }
+          case 'sync-pull': {
+            const cfg = {
+              token: (document.getElementById('syncToken')?.value || '').trim(),
+              gistId: (document.getElementById('syncGistId')?.value || '').trim(),
+              autoSync: !!document.getElementById('syncAuto')?.checked
+            };
+            showToast('☁️ Pulling from GitHub Gist...');
+            FX.pullFromGist(cfg).then(imported => {
+              if (imported && Array.isArray(imported.campaigns) && imported.campaigns.length > 0) {
+                if (!Array.isArray(imported.customItems)) imported.customItems = [];
+                state = imported;
+                applyTheme();
+                saveState();
+                closeModal();
+                render();
+                showToast('☁️ Pulled latest campaign from Cloud!');
+              }
+            }).catch(err => alert(err.message));
+            break;
+          }
+          case 'copy-sync-code': {
+            const codeEl = document.getElementById('syncCodeInput');
+            if (codeEl && codeEl.value) {
+              navigator.clipboard?.writeText(codeEl.value);
+              showToast('📋 Phone Setup Code copied! Paste it in Sync on your phone.');
+            }
+            break;
+          }
+          case 'apply-sync-code': {
+            const raw = (document.getElementById('syncCodeInput')?.value || '').trim();
+            try {
+              const decoded = JSON.parse(atob(raw));
+              if (decoded.t && decoded.g) {
+                document.getElementById('syncToken').value = decoded.t;
+                document.getElementById('syncGistId').value = decoded.g;
+                FX.saveSyncConfig({ token: decoded.t, gistId: decoded.g, autoSync: true, lastSynced: '' });
+                showToast('✅ Setup Code applied! Click "Pull from Cloud" now.');
+              }
+            } catch (err) {
+              alert('Invalid Setup Code.');
+            }
+            break;
+          }
+          case 'open-encounter-builder':
+            openEncounterBuilderModal();
+            break;
+          case 'reroll-encounter': {
+            encConfig.partySize = parseInt(document.getElementById('encSize')?.value, 10) || 4;
+            encConfig.partyLevel = parseInt(document.getElementById('encLevel')?.value, 10) || 1;
+            encConfig.difficulty = document.getElementById('encDiff')?.value || 'standard';
+            encConfig.theme = document.getElementById('encTheme')?.value || 'forest';
+            lastEncounter = FX.buildEncounter(DATA.monsters || [], encConfig);
+            const mount = document.getElementById('encPreviewMount');
+            if (mount && lastEncounter) {
+              mount.innerHTML = `
+                <div class="encounter-box">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                    <strong>🎲 Balanced Encounter (${lastEncounter.totalFoes} Foe${lastEncounter.totalFoes === 1 ? '' : 's'})</strong>
+                    <span class="badge badge-green">XP: ${lastEncounter.spent} / ${lastEncounter.budget} budget</span>
+                  </div>
+                  ${lastEncounter.groups.map(g => `
+                    <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>${g.count}× ${esc(g.monster.name)}</strong>
+                        <span class="badge badge-red">CR ${esc(g.monster.cr)} • HP ${g.monster.hp} • AC ${g.monster.ac}</span>
+                      </div>
+                      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${esc(g.monster.notes)}</div>
+                    </div>
+                  `).join('')}
+                  <div class="detail-box"><div class="detail-label">🧸 Kid-Safe DM Tip</div><div>${esc(lastEncounter.twist)}</div></div>
+                </div>
+              `;
+            }
+            break;
+          }
+          case 'milestone-delta': {
+            const delta = parseInt(el.dataset.delta, 10) || 0;
+            c.milestoneCurrent = Math.max(0, (c.milestoneCurrent || 0) + delta);
+            saveState();
+            render();
+            if (delta > 0) FX.playSound('badge');
+            break;
+          }
+          case 'party-level-up':
+            if (!c.players.length) { showToast('Add players first!'); break; }
+            if (confirm('Level up every hero in the party by +1 level?')) {
+              c.players.forEach(p => { p.level = Math.min(20, (Number(p.level) || 1) + 1); });
+              c.milestoneCurrent = 0;
+              FX.playSound('levelup');
+              saveState();
+              render();
+              showToast('🏆 PARTY LEVEL UP! Remember to increase Max HP & add cool new spells/abilities!');
+            }
+            break;
+          case 'party-gold-delta': {
+            const d = parseInt(el.dataset.delta, 10) || 0;
+            c.partyGold = Math.max(0, Math.round(((c.partyGold || 0) + d) * 100) / 100);
+            if (d > 0) FX.playSound('coins');
+            saveState();
+            render();
+            break;
+          }
+          case 'split-party-gold': {
+            if (!c.players.length || (c.partyGold || 0) < c.players.length) break;
+            const share = Math.floor(c.partyGold / c.players.length);
+            c.players.forEach(p => { p.gold = Math.round(((p.gold || 0) + share) * 100) / 100; });
+            c.partyGold = Math.round((c.partyGold - share * c.players.length) * 100) / 100;
+            FX.playSound('coins');
+            saveState();
+            render();
+            showToast(`🪙 Split ${share} gp to every hero!`);
+            break;
+          }
+          case 'hero-gold': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            const d = parseInt(el.dataset.delta, 10) || 0;
+            if (p) {
+              p.gold = Math.max(0, Math.round(((p.gold || 0) + d) * 100) / 100);
+              if (d > 0) FX.playSound('coins');
+              saveState();
+              render();
+            }
+            break;
+          }
+          case 'award-badge': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) openAwardBadgeModal(p);
+            break;
+          }
+          case 'remove-badge': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) {
+              p.badges = (p.badges || []).filter(b => b.id !== el.dataset.bid);
+              saveState();
+              render();
+            }
+            break;
+          }
           case 'buy-shop-item': {
             const row = currentShop?.stock?.find(r => r.rowId === el.dataset.rowid);
             if (row && row.qty > 0) {
-              openGiveItemModal(row.name, formatPrice(row.priceGp), () => {
+              openGiveItemModal(row.name, row.priceGp, () => {
                 row.qty = Math.max(0, row.qty - 1);
                 const saved = c.shops.find(x => x.id === currentShop.id);
                 if (saved) saved.stock = JSON.parse(JSON.stringify(currentShop.stock));
@@ -3362,7 +4025,7 @@
             break;
           case 'give-comp-item': {
             const it = getAllItems().find(x => x.name === el.dataset.itemname);
-            if (it) openGiveItemModal(it.name, '');
+            if (it) openGiveItemModal(it.name, 0);
             break;
           }
           case 'add-to-shop': {
