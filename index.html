@@ -1,0 +1,3734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuestKeeper — D&D Campaign Tracker for Young Adventurers</title>
+  <style>
+    :root {
+      --bg: #f4efe4;
+      --bg-subtle: #ebe3d3;
+      --surface: #fdfaf3;
+      --surface-hover: #fffdf8;
+      --border: #ddd2bc;
+      --border-strong: #c8b89a;
+      --text: #231e18;
+      --text-muted: #665c4f;
+      --sidebar-bg: #1e2433;
+      --sidebar-surface: #283044;
+      --sidebar-text: #eef1f7;
+      --sidebar-muted: #9aa6be;
+      --primary: #2d6a4f;
+      --primary-hover: #21513c;
+      --primary-soft: #e3f2eb;
+      --accent: #c58422;
+      --accent-soft: #fdf2dc;
+      --danger: #b9382c;
+      --danger-soft: #fceae8;
+      --info: #2c5aa0;
+      --info-soft: #e8f0fc;
+      --purple: #6b46c1;
+      --purple-soft: #f0ebfc;
+      --shadow-sm: 0 1px 3px rgba(35, 30, 24, 0.07);
+      --shadow: 0 4px 14px rgba(35, 30, 24, 0.09);
+      --shadow-lg: 0 12px 32px rgba(20, 18, 15, 0.22);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-display: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141821;
+      --bg-subtle: #1c2230;
+      --surface: #1f2636;
+      --surface-hover: #262f42;
+      --border: #313c52;
+      --border-strong: #465470;
+      --text: #edf1f8;
+      --text-muted: #9da9c0;
+      --sidebar-bg: #0f131b;
+      --sidebar-surface: #1b2231;
+      --primary: #40916c;
+      --primary-hover: #52b788;
+      --primary-soft: rgba(64, 145, 108, 0.2);
+      --accent: #e5a93c;
+      --accent-soft: rgba(229, 169, 60, 0.18);
+      --danger: #e05a4d;
+      --danger-soft: rgba(224, 90, 77, 0.18);
+      --info: #5b8def;
+      --info-soft: rgba(91, 141, 239, 0.18);
+      --purple: #9f7aea;
+      --purple-soft: rgba(159, 122, 234, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    /* Layout */
+    .sidebar {
+      width: 268px;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      z-index: 20;
+    }
+
+    .brand {
+      padding: 20px 18px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.2px;
+      color: #f6d58e;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--sidebar-muted);
+      margin-top: 3px;
+    }
+
+    .campaign-switcher {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .campaign-switcher label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--sidebar-muted);
+      margin-bottom: 6px;
+    }
+    .campaign-select-row { display: flex; gap: 6px; }
+    .campaign-switcher select {
+      flex: 1;
+      min-width: 0;
+      background: var(--sidebar-surface);
+      color: var(--sidebar-text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.88rem;
+    }
+    .icon-btn-dark {
+      background: var(--sidebar-surface);
+      color: var(--sidebar-text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+    }
+    .icon-btn-dark:hover { background: #36415c; }
+
+    .nav {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--sidebar-text);
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .nav-badge {
+      font-size: 0.74rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.13);
+      color: #e4e9f2;
+    }
+    .nav-btn.active .nav-badge { background: rgba(255,255,255,0.24); color: #fff; }
+
+    .sidebar-footer {
+      padding: 12px 14px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-footer-row { display: flex; gap: 6px; }
+    .sidebar-footer button {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--sidebar-surface);
+      color: var(--sidebar-text);
+      transition: background 0.15s;
+    }
+    .sidebar-footer button:hover { background: #36415c; }
+    .save-status { font-size: 0.74rem; color: var(--sidebar-muted); text-align: center; }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      flex-wrap: wrap;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1.05rem;
+    }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box { position: relative; }
+    .search-box input {
+      width: 220px;
+      padding: 7px 12px 7px 32px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      font-size: 0.87rem;
+      transition: border-color 0.15s, width 0.2s;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      width: 270px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .content {
+      padding: 24px;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { filter: brightness(0.93); }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 7px; }
+    .btn-xs { padding: 3px 7px; font-size: 0.76rem; border-radius: 6px; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; margin-top: 2px; }
+    .stat-sub { font-size: 0.77rem; color: var(--text-muted); }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .section-header h2 { font-family: var(--font-display); font-size: 1.25rem; }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Sub-tabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .badge-green { background: var(--primary-soft); color: var(--primary); }
+    .badge-gold { background: var(--accent-soft); color: var(--accent); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-blue { background: var(--info-soft); color: var(--info); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-muted); }
+
+    /* Party / Character Card Specifics */
+    .char-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .char-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .char-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .char-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+    .char-player { font-size: 0.84rem; color: var(--primary); font-weight: 700; }
+    .char-meta { font-size: 0.82rem; color: var(--text-muted); }
+
+    .stat-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .mini-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .mini-stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+    .mini-stat-val { font-size: 1.08rem; font-weight: 800; }
+
+    .hp-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .hp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.84rem; font-weight: 700; }
+    .hp-bar-track { height: 9px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+    .hp-bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s, background 0.2s; }
+    .hp-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+    .hp-controls button {
+      flex: 1;
+      min-width: 38px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .hp-controls button:hover { background: var(--bg-subtle); }
+    .hp-btn-dmg { color: var(--danger); }
+    .hp-btn-heal { color: var(--primary); }
+
+    .kid-toggles { display: flex; gap: 8px; flex-wrap: wrap; }
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .toggle-chip.lit-gold { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .toggle-chip.lit-purple { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+
+    .conditions-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .cond-tag {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cond-tag button { border: none; background: transparent; color: inherit; font-weight: 800; font-size: 0.85rem; line-height: 1; }
+
+    .detail-box {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 8px 11px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.86rem;
+    }
+    .detail-box.dm-secret { border-left-color: var(--purple); }
+    .detail-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 2px; }
+
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Initiative Tracker */
+    .turn-banner {
+      background: linear-gradient(135deg, var(--primary), #1d4e3a);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .turn-now-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; font-weight: 700; }
+    .turn-now-name { font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; }
+    .turn-on-deck { font-size: 0.9rem; opacity: 0.92; margin-top: 2px; }
+    .turn-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .round-pill { background: rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+
+    .init-list { display: flex; flex-direction: column; gap: 10px; }
+    .init-row {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 74px 1.6fr 90px 1.3fr auto;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .init-row.active-turn { border-color: var(--accent); background: var(--accent-soft); box-shadow: var(--shadow); }
+    .init-row.is-defeated { opacity: 0.55; }
+    .init-score-input {
+      width: 64px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+    }
+
+    /* Shop & Compendium */
+    .shop-controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .shop-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .shop-banner {
+      background: linear-gradient(135deg, #27344d, #1f293d);
+      color: #f4f6fa;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .shop-banner h3 { font-family: var(--font-display); font-size: 1.4rem; color: #f6d58e; }
+    .shop-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    table.shop-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    table.shop-table th {
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.shop-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.shop-table tr:last-child td { border-bottom: none; }
+    table.shop-table tr.sold-out { opacity: 0.5; text-decoration: line-through; }
+    .price-tag {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      font-size: 0.94rem;
+    }
+
+    .compendium-filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .compendium-filters input, .compendium-filters select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 0.86rem;
+    }
+
+    /* Checklist & Progress */
+    .checklist { display: flex; flex-direction: column; gap: 6px; }
+    .check-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.88rem; cursor: pointer; }
+    .check-item input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--text-muted); }
+    .progress-track { height: 7px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.2s; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 18, 26, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-family: var(--font-display); font-size: 1.2rem; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--bg); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); }
+    .field textarea { resize: vertical; min-height: 74px; }
+    .field-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* Drawer */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -430px;
+      width: 400px;
+      max-width: 95vw;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.22s ease;
+    }
+    .drawer.open { right: 0; }
+    .drawer-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .drawer-tab {
+      flex: 1;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+    }
+    .drawer-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--surface); }
+    .drawer-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+
+    .dice-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .die-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-weight: 800;
+      font-size: 0.92rem;
+      transition: all 0.12s;
+    }
+    .die-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .roll-result-box { background: var(--bg); border: 2px solid var(--accent); border-radius: 12px; padding: 14px; text-align: center; }
+    .roll-big-num { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; line-height: 1.1; }
+    .roll-big-num.crit { color: var(--primary); }
+    .roll-big-num.fumble { color: var(--danger); }
+    .roll-history { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; }
+    .roll-hist-item { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 5px 8px; border-radius: 7px; background: var(--bg); }
+
+    .spark-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 0.88rem; }
+    .ref-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .ref-table th, .ref-table td { padding: 5px 7px; border-bottom: 1px solid var(--border); text-align: left; }
+    .ref-table th { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+
+    /* Empty state & Toast */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+    .empty-state-icon { font-size: 2.3rem; margin-bottom: 8px; }
+    .empty-state h3 { color: var(--text); margin-bottom: 6px; font-family: var(--font-display); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1e2433;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      transition: transform 0.22s ease;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .banner-tip {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { position: fixed; left: -280px; transition: left 0.22s ease; }
+      .sidebar.open { left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .init-row { grid-template-columns: 64px 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .topbar-tools, .mobile-menu-btn, .card-actions, .hp-controls, .btn, .drawer, .modal-backdrop, .toast, .banner-tip, .shop-controls-card, .tab-bar, .compendium-filters {
+        display: none !important;
+      }
+      body { background: #fff; color: #000; display: block; }
+      .content { padding: 0; max-width: 100%; }
+      .card, .shop-table-wrap { break-inside: avoid; box-shadow: none; border: 1px solid #bbb; }
+      .shop-banner { background: #f4f4f4 !important; color: #000 !important; border: 1px solid #aaa; }
+      .shop-banner h3 { color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-title">🐉 QuestKeeper</div>
+      <div class="brand-sub">D&amp;D Campaign Tracker • Kids Table Edition</div>
+    </div>
+
+    <div class="campaign-switcher">
+      <label for="campaignSelect">Active Campaign</label>
+      <div class="campaign-select-row">
+        <select id="campaignSelect" aria-label="Select campaign"></select>
+        <button class="icon-btn-dark" data-action="new-campaign" title="Create New Campaign">＋</button>
+      </div>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-view="dashboard">
+        <span class="nav-left">🏰 Overview &amp; Table Rules</span>
+      </button>
+      <button class="nav-btn" data-view="party">
+        <span class="nav-left">🛡️ Players &amp; Party</span>
+        <span class="nav-badge" id="badge-party">0</span>
+      </button>
+      <button class="nav-btn" data-view="initiative">
+        <span class="nav-left">⚔️ Initiative &amp; Combat</span>
+        <span class="nav-badge" id="badge-initiative">0</span>
+      </button>
+      <button class="nav-btn" data-view="shop">
+        <span class="nav-left">🏪 Shops &amp; Item Vault</span>
+        <span class="nav-badge" id="badge-items">0</span>
+      </button>
+      <button class="nav-btn" data-view="locations">
+        <span class="nav-left">🗺️ Locations &amp; Atlas</span>
+        <span class="nav-badge" id="badge-locations">0</span>
+      </button>
+      <button class="nav-btn" data-view="npcs">
+        <span class="nav-left">🧙 NPCs &amp; Companions</span>
+        <span class="nav-badge" id="badge-npcs">0</span>
+      </button>
+      <button class="nav-btn" data-view="quests">
+        <span class="nav-left">📜 Quests &amp; Hooks</span>
+        <span class="nav-badge" id="badge-quests">0</span>
+      </button>
+      <button class="nav-btn" data-view="sessions">
+        <span class="nav-left">📖 Session Log &amp; Recaps</span>
+        <span class="nav-badge" id="badge-sessions">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-row">
+        <button data-action="export-data" title="Download backup JSON">💾 Export</button>
+        <button data-action="import-data" title="Restore from backup JSON">📂 Import</button>
+      </div>
+      <div class="sidebar-footer-row">
+        <button data-action="print-view" title="Print current view">🖨️ Print</button>
+        <button data-action="toggle-theme" id="themeBtn" title="Switch light/dark theme">🌙 Dark</button>
+      </div>
+      <div class="save-status" id="saveStatus">Auto-saved locally in browser</div>
+      <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" />
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" data-action="toggle-sidebar" aria-label="Menu">☰</button>
+        <h1 class="page-title" id="pageTitle">Campaign Overview</h1>
+      </div>
+      <div class="topbar-tools">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="globalSearch" placeholder="Search party, items, monsters..." />
+        </div>
+        <button class="btn btn-accent btn-sm" data-action="quick-shop">🏪 Generate Shop</button>
+        <button class="btn btn-sm" data-action="open-drawer">🎲 Dice &amp; Quick Ref</button>
+      </div>
+    </header>
+
+    <main class="content" id="appContent"></main>
+  </div>
+
+  <!-- DM Tools Drawer (Dice / Sparks / Quick Ref) -->
+  <aside class="drawer" id="toolsDrawer">
+    <div class="drawer-header">
+      <h3 style="font-family:var(--font-display)">🎲 DM Quick Tools</h3>
+      <button class="btn btn-sm" data-action="close-drawer">✕</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-action="drawer-tab" data-tab="dice">🎲 Dice</button>
+      <button class="drawer-tab" data-action="drawer-tab" data-tab="sparks">✨ Sparks</button>
+      <button class="drawer-tab" data-action="drawer-tab" data-tab="ref">📖 Quick Ref</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Generic Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">Edit</h3>
+        <button class="btn btn-sm" data-action="close-modal">✕</button>
+      </div>
+      <form id="modalForm">
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter">
+          <button type="button" class="btn" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="compendium-data.js"></script>
+  <script src="compendium-extra.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'questkeeper_dnd_v1';
+      const DATA = window.QUESTKEEPER_DATA || { items: [], monsters: [], shopNames: {}, shopkeepers: [], quickRules: {} };
+
+      const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      const esc = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const RARITY_ORDER = { Mundane: 0, Common: 1, Uncommon: 2, Rare: 3, 'Very Rare': 4, Legendary: 5 };
+      const COMMON_CONDITIONS = [
+        'Blessed', 'Concentrating', 'Invisible', 'Prone', 'Restrained',
+        'Poisoned', 'Frightened', 'Charmed', 'Stunned', 'Unconscious'
+      ];
+      const AVATAR_OPTIONS = ['🧙', '🛡️', '🏹', '🗡️', '🪄', '🦊', '🐉', '🧝', '🧚', '🦁', '🦉', '⚔️', '🎵', '🌿', '🔥', '⭐'];
+
+      function formatPrice(gp) {
+        const n = Number(gp);
+        if (!isFinite(n) || n <= 0) return 'Free';
+        if (n < 0.1) return Math.max(1, Math.round(n * 100)) + ' cp';
+        if (n < 1) return Math.max(1, Math.round(n * 10)) + ' sp';
+        if (n >= 10 || Number.isInteger(n)) return Math.round(n).toLocaleString() + ' gp';
+        return n.toFixed(1).replace(/\.0$/, '') + ' gp';
+      }
+
+      function rarityBadgeClass(r) {
+        if (r === 'Common') return 'badge-green';
+        if (r === 'Uncommon') return 'badge-blue';
+        if (r === 'Rare') return 'badge-purple';
+        if (r === 'Very Rare') return 'badge-gold';
+        if (r === 'Legendary') return 'badge-red';
+        return 'badge-neutral';
+      }
+
+      function createSampleCampaign() {
+        return {
+          id: uid(),
+          isSample: true,
+          name: 'The Whispering Woods & The Stolen Starlight',
+          setting: 'Bramblehollow Valley',
+          ageGroup: 'Ages 8–12 • Heroic & Whimsical',
+          premise: 'The village lantern-star that keeps Bramblehollow warm and bright has been spirited away by mischievous shadow-goblins! A band of young heroes must follow the glowing breadcrumbs into the Whispering Woods, befriend talking forest creatures, and solve the riddles of the Moonspire.',
+          houseRules: '• Teamwork First: No stealing from or attacking fellow party members.\n• Rule of Cool: Creative, silly, and kind solutions earn Inspiration!\n• Kid-Friendly Combat: Defeated foes run away, surrender, or get knocked out cartoon-style.\n• Everyone Gets a Turn: Share the spotlight and cheer each other on!',
+          dmNotes: 'Session 1 Goal: Let each player introduce their character with one cool/funny trait, meet Mayor Barnaby, stop by a village shop to pick a fun starter trinket, and run a low-stakes goblin chase.',
+          players: [
+            {
+              id: uid(),
+              playerName: 'Maya (Sample)',
+              charName: 'Lyra Moonwhisper',
+              species: 'Wood Elf',
+              charClass: 'Ranger',
+              level: 1,
+              avatar: '🏹',
+              hp: 12,
+              maxHp: 12,
+              ac: 14,
+              pp: 15,
+              initMod: 3,
+              speed: '35 ft',
+              inspiration: true,
+              spotlight: 1,
+              conditions: [],
+              favoriteThing: 'Has a baby owl named Pip who steals shiny buttons',
+              inventory: 'Shortbow, 20 arrows, Glowing Acorn, 15 gp',
+              notes: 'Loves animal companions and exploring hidden trails.'
+            },
+            {
+              id: uid(),
+              playerName: 'Leo (Sample)',
+              charName: 'Sir Bramble',
+              species: 'Dragonborn',
+              charClass: 'Paladin',
+              level: 1,
+              avatar: '🐉',
+              hp: 13,
+              maxHp: 13,
+              ac: 16,
+              pp: 11,
+              initMod: 0,
+              speed: '30 ft',
+              inspiration: false,
+              spotlight: 1,
+              conditions: [],
+              favoriteThing: 'Sparkly lightning breath & protecting friends with his shield',
+              inventory: 'Warhammer, Painted Dragon Shield, 12 gp, Honey Cakes',
+              notes: 'Likes being the brave front-line hero.'
+            },
+            {
+              id: uid(),
+              playerName: 'Zoe (Sample)',
+              charName: 'Fizzwick Sparkletoes',
+              species: 'Gnome',
+              charClass: 'Wizard',
+              level: 1,
+              avatar: '🪄',
+              hp: 8,
+              maxHp: 8,
+              ac: 12,
+              pp: 12,
+              initMod: 2,
+              speed: '25 ft',
+              inspiration: true,
+              spotlight: 0,
+              conditions: [],
+              favoriteThing: 'Casts Prestidigitation to make everything smell like pancakes',
+              inventory: 'Starry Spellbook, Wand of Bubbles, 18 gp',
+              notes: 'Really enjoys riddles and clever magical pranks.'
+            }
+          ],
+          locations: [
+            {
+              id: uid(),
+              name: 'Bramblehollow Village',
+              type: 'Town / Safe Haven',
+              status: 'Safe Haven',
+              description: 'Cozy mushroom-roofed cottages strung with paper lanterns. Smells like fresh cinnamon buns from the bakery.',
+              secrets: 'Beneath the town well is a secret shortcut tunnel built by friendly badgers.',
+              notable: 'The Golden Acorn Bakery, Mayor Barnaby\'s Clocktower, Whimsy & Wonders Shop'
+            },
+            {
+              id: uid(),
+              name: 'The Whispering Woods',
+              type: 'Forest',
+              status: 'Visited',
+              description: 'Giant silver-barked trees whose leaves whisper giggles and hints when the breeze blows.',
+              secrets: 'Follow the blue fireflies to find a hidden fairy bridge; red fireflies lead to a sticky mud puddle trap.',
+              notable: 'The Talking Moss Bridge, Goblin Campfire Clearing'
+            },
+            {
+              id: uid(),
+              name: 'The Crooked Moonspire',
+              type: 'Dungeon / Landmark',
+              status: 'Undiscovered',
+              description: 'A leaning crystal tower perched on a hilltop, glowing softly purple in the twilight.',
+              secrets: 'The front door only opens if someone tells a genuinely funny joke or sings a silly rhyme.',
+              notable: 'Hall of Bouncing Mirrors, The Starlight Cage'
+            }
+          ],
+          npcs: [
+            {
+              id: uid(),
+              name: 'Mayor Barnaby Pip',
+              role: 'Halfling Village Mayor',
+              location: 'Bramblehollow Village',
+              disposition: 'Friendly',
+              voiceQuirk: 'Fast excited voice, constantly loses his oversized spectacles (they are on his hat).',
+              notes: 'Offers the heroes a pouch of 50 gp and a custom Hero Badge each if they bring back the Starlight Lantern.'
+            },
+            {
+              id: uid(),
+              name: 'Professor Mossbeard',
+              role: 'Talking Badger Alchemist',
+              location: 'The Whispering Woods',
+              disposition: 'Silly / Quirky',
+              voiceQuirk: 'Deep grumpy grandpa voice, secretly obsessed with berry jam.',
+              notes: 'Will trade two Potions of Healing (strawberry flavored!) for a handful of glowing mushrooms.'
+            },
+            {
+              id: uid(),
+              name: 'King Nibbles',
+              role: 'Mischievous Goblin Boss',
+              location: 'The Crooked Moonspire',
+              disposition: 'Villain',
+              voiceQuirk: 'Squeaky royal voice, wears a tin colander as a crown.',
+              notes: 'Took the Starlight Lantern because his goblins are afraid of the dark! Can be defeated OR befriended with nightlights.'
+            }
+          ],
+          quests: [
+            {
+              id: uid(),
+              title: 'Rescue the Starlight Lantern',
+              status: 'Active',
+              giver: 'Mayor Barnaby Pip',
+              location: 'The Crooked Moonspire',
+              reward: '50 gp, Official Bramblehollow Hero Capes, Level 2!',
+              description: 'Track the mischievous goblins through the Whispering Woods and return the village\'s magical lantern before the Harvest Festival.',
+              objectives: [
+                { id: uid(), text: 'Inspect the empty lantern pedestal in Bramblehollow', done: true },
+                { id: uid(), text: 'Follow the glowing footprints into the Whispering Woods', done: false },
+                { id: uid(), text: 'Cross the Talking Moss Bridge', done: false },
+                { id: uid(), text: 'Confront (or befriend!) King Nibbles at the Moonspire', done: false }
+              ]
+            },
+            {
+              id: uid(),
+              title: 'Find Professor Mossbeard\'s Glow-Shrooms',
+              status: 'Available',
+              giver: 'Professor Mossbeard',
+              location: 'The Whispering Woods',
+              reward: '2 Strawberry Potions of Healing + 1 Potion of Jumping',
+              description: 'Collect 3 singing blue mushrooms from the misty grove without waking the sleepy owlbear.',
+              objectives: [
+                { id: uid(), text: 'Locate the Misty Mushroom Grove', done: false },
+                { id: uid(), text: 'Sneak past (or feed snacks to) the sleepy owlbear', done: false },
+                { id: uid(), text: 'Bring 3 Glow-Shrooms back to Mossbeard', done: false }
+              ]
+            }
+          ],
+          sessions: [
+            {
+              id: uid(),
+              number: 0,
+              date: new Date().toISOString().slice(0, 10),
+              title: 'Session 0 — Heroes Assemble!',
+              recap: 'The heroes met at the Golden Acorn Bakery, picked out their gear, and introduced their characters. Just as everyone finished their honey cakes, the village lights flickered out and tiny green footprints appeared in the square!',
+              moments: 'Fizzwick made the mayor\'s mustache smell like maple syrup; Sir Bramble vowed to protect the bakery at all costs.',
+              nextPrep: 'Start right at the edge of the Whispering Woods. Let Lyra make a Survival check to spot the glowing trail!'
+            }
+          ],
+          shops: [],
+          initiative: { round: 1, activeIndex: 0, combatants: [] }
+        };
+      }
+
+      function createBlankCampaign(name, setting, ageGroup) {
+        return {
+          id: uid(),
+          isSample: false,
+          name: name || 'New D&D Campaign',
+          setting: setting || '',
+          ageGroup: ageGroup || 'School-Aged Adventurers',
+          premise: '',
+          houseRules: '• Teamwork First: Everyone is on the same team.\n• Share the Spotlight: Cheer on your friends during their turns.\n• Rule of Cool: Creative ideas are rewarded with Inspiration!',
+          dmNotes: '',
+          players: [],
+          locations: [],
+          npcs: [],
+          quests: [],
+          sessions: [],
+          shops: [],
+          initiative: { round: 1, activeIndex: 0, combatants: [] }
+        };
+      }
+
+      // App State
+      let state = loadState();
+      let currentView = 'dashboard';
+      let shopTab = 'generator'; // 'generator' | 'compendium'
+      let drawerTab = 'dice'; // 'dice' | 'sparks' | 'ref'
+      let searchQuery = '';
+      let filterState = { locations: 'All', npcs: 'All', quests: 'All' };
+      let itemFilters = { q: '', rarity: 'All', type: 'All', source: 'All', sort: 'name', kidOnly: false };
+      let shopConfig = { shopType: 'curios', tier: 'village', count: 10, pricing: 'variance', source: 'All' };
+      let currentShop = null;
+      let rollHistory = [];
+      let lastRoll = null;
+      let lastSpark = 'Tap a generator above for an instant table idea!';
+      let modalSubmitHandler = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.campaigns) && parsed.campaigns.length > 0) {
+              if (!Array.isArray(parsed.customItems)) parsed.customItems = [];
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load saved state:', e);
+        }
+        const sample = createSampleCampaign();
+        return {
+          activeCampaignId: sample.id,
+          theme: 'light',
+          customItems: [],
+          campaigns: [sample]
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const el = document.getElementById('saveStatus');
+          if (el) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            el.textContent = 'Saved locally at ' + time;
+          }
+        } catch (e) {
+          console.warn('Could not save state:', e);
+        }
+      }
+
+      function getCampaign() {
+        let c = state.campaigns.find(x => x.id === state.activeCampaignId);
+        if (!c) {
+          c = state.campaigns[0];
+          state.activeCampaignId = c.id;
+        }
+        if (!c.initiative) c.initiative = { round: 1, activeIndex: 0, combatants: [] };
+        if (!Array.isArray(c.shops)) c.shops = [];
+        return c;
+      }
+
+      function getAllItems() {
+        const base = (DATA.items || []).map((it, idx) => ({ id: 'base_' + idx, ...it }));
+        const custom = (state.customItems || []).map(it => ({ ...it, isCustom: true }));
+        return [...custom, ...base];
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme || 'light');
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      }
+
+      // ========================
+      // SHOP GENERATOR ENGINE
+      // ========================
+      const SHOP_TYPE_LABELS = {
+        curios: 'Curiosities & Fun Magic (Kid Favorite!)',
+        general: 'General Store & Adventuring Gear',
+        blacksmith: 'Blacksmith & Armory',
+        apothecary: 'Apothecary & Potions',
+        arcane: 'Arcane Emporium (Wands, Scrolls & Rings)',
+        pets: 'Pet, Mount & Companion Outfitter',
+        peddler: 'Traveling Peddler (Random Mix)'
+      };
+
+      const TIER_WEIGHTS = {
+        village: { Mundane: 48, Common: 38, Uncommon: 14, Rare: 0, 'Very Rare': 0, Legendary: 0 },
+        town: { Mundane: 25, Common: 35, Uncommon: 30, Rare: 10, 'Very Rare': 0, Legendary: 0 },
+        city: { Mundane: 10, Common: 25, Uncommon: 35, Rare: 22, 'Very Rare': 8, Legendary: 0 },
+        bazaar: { Mundane: 5, Common: 15, Uncommon: 28, Rare: 28, 'Very Rare': 16, Legendary: 8 }
+      };
+
+      function calcShopPrice(baseGp, pricingMode) {
+        let mult = 1;
+        if (pricingMode === 'discount') mult = 0.85;
+        else if (pricingMode === 'markup') mult = 1.2;
+        else if (pricingMode === 'variance') mult = 0.85 + Math.random() * 0.3;
+        const val = baseGp * mult;
+        if (val < 1) return Math.max(0.01, Math.round(val * 100) / 100);
+        if (val >= 1000) return Math.round(val / 50) * 50;
+        if (val >= 100) return Math.round(val / 5) * 5;
+        return Math.max(1, Math.round(val));
+      }
+
+      function pickWeightedItem(pool, tierWeights, usedNames) {
+        const available = pool.filter(it => !usedNames.has(it.name));
+        if (!available.length) return null;
+        let totalWeight = 0;
+        const weights = available.map(it => {
+          const w = tierWeights[it.rarity] ?? 0;
+          const bonus = it.kidFavorite ? 1.25 : 1;
+          const finalW = w * bonus;
+          totalWeight += finalW;
+          return finalW;
+        });
+        if (totalWeight <= 0) {
+          return available[Math.floor(Math.random() * available.length)];
+        }
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < available.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return available[i];
+        }
+        return available[available.length - 1];
+      }
+
+      function getShopPool(shopType, sourceFilter) {
+        let all = getAllItems();
+        if (sourceFilter && sourceFilter !== 'All') {
+          all = all.filter(it => it.source === sourceFilter);
+        }
+        if (shopType === 'peddler') return all;
+        const matched = all.filter(it => Array.isArray(it.shopTags) && it.shopTags.includes(shopType));
+        return matched.length >= 4 ? matched : all;
+      }
+
+      function makeShopRow(it, pricingMode) {
+        const qty = it.rarity === 'Mundane'
+          ? Math.floor(Math.random() * 5) + 2
+          : (it.consumable ? Math.floor(Math.random() * 3) + 1 : 1);
+        return {
+          rowId: uid(),
+          name: it.name,
+          type: it.type,
+          rarity: it.rarity,
+          source: it.source,
+          summary: it.summary,
+          attunement: !!it.attunement,
+          consumable: !!it.consumable,
+          kidFavorite: !!it.kidFavorite,
+          basePriceGp: it.priceGp,
+          priceGp: calcShopPrice(it.priceGp, pricingMode),
+          qty
+        };
+      }
+
+      function generateShop() {
+        const { shopType, tier, count, pricing, source } = shopConfig;
+        const pool = getShopPool(shopType, source);
+        const weights = TIER_WEIGHTS[tier] || TIER_WEIGHTS.village;
+        const used = new Set();
+        const stock = [];
+        const target = Math.min(Math.max(3, Number(count) || 10), pool.length);
+
+        for (let i = 0; i < target; i++) {
+          const pick = pickWeightedItem(pool, weights, used);
+          if (!pick) break;
+          used.add(pick.name);
+          stock.push(makeShopRow(pick, pricing));
+        }
+
+        stock.sort((a, b) => (RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]) || (a.priceGp - b.priceGp));
+
+        const names = (DATA.shopNames && DATA.shopNames[shopType]) || ['The Adventurer\'s Stall'];
+        const keepers = DATA.shopkeepers || [{ name: 'Pipkin', role: 'Shopkeeper', quirk: 'Friendly & cheerful!' }];
+        const keeper = keepers[Math.floor(Math.random() * keepers.length)];
+
+        currentShop = {
+          id: uid(),
+          name: names[Math.floor(Math.random() * names.length)],
+          shopType,
+          shopTypeLabel: SHOP_TYPE_LABELS[shopType] || shopType,
+          tier,
+          pricing,
+          source,
+          keeperName: keeper.name,
+          keeperRole: keeper.role,
+          keeperQuirk: keeper.quirk,
+          createdAt: new Date().toLocaleDateString(),
+          stock
+        };
+        render();
+        showToast(`🏪 Generated "${currentShop.name}" (${stock.length} items)!`);
+      }
+
+      // ========================
+      // RENDER CHROME
+      // ========================
+      function renderSidebar() {
+        const c = getCampaign();
+        const select = document.getElementById('campaignSelect');
+        select.innerHTML = state.campaigns.map(camp =>
+          `<option value="${esc(camp.id)}" ${camp.id === c.id ? 'selected' : ''}>${esc(camp.name)}</option>`
+        ).join('');
+
+        document.getElementById('badge-party').textContent = c.players.length;
+        document.getElementById('badge-initiative').textContent = c.initiative.combatants.length;
+        document.getElementById('badge-items').textContent = getAllItems().length;
+        document.getElementById('badge-locations').textContent = c.locations.length;
+        document.getElementById('badge-npcs').textContent = c.npcs.length;
+        document.getElementById('badge-quests').textContent = c.quests.filter(q => q.status === 'Active').length;
+        document.getElementById('badge-sessions').textContent = c.sessions.length;
+
+        document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === currentView);
+        });
+      }
+
+      function render() {
+        renderSidebar();
+        const content = document.getElementById('appContent');
+        const titleEl = document.getElementById('pageTitle');
+
+        if (searchQuery.trim()) {
+          titleEl.textContent = `Search Results: "${searchQuery.trim()}"`;
+          content.innerHTML = renderSearchResults(searchQuery.trim().toLowerCase());
+          return;
+        }
+
+        const titles = {
+          dashboard: 'Campaign Overview & Table Rules',
+          party: 'Players & Party Roster',
+          initiative: 'Initiative & Encounter Tracker',
+          shop: 'Shop Generator & Item Compendium',
+          locations: 'Locations & World Atlas',
+          npcs: 'NPCs & Companions',
+          quests: 'Quests & Story Hooks',
+          sessions: 'Session Log & Recaps'
+        };
+        titleEl.textContent = titles[currentView] || 'QuestKeeper';
+
+        switch (currentView) {
+          case 'dashboard': content.innerHTML = renderDashboard(); break;
+          case 'party': content.innerHTML = renderParty(); break;
+          case 'initiative': content.innerHTML = renderInitiative(); break;
+          case 'shop': content.innerHTML = renderShopAndCompendium(); break;
+          case 'locations': content.innerHTML = renderLocations(); break;
+          case 'npcs': content.innerHTML = renderNPCs(); break;
+          case 'quests': content.innerHTML = renderQuests(); break;
+          case 'sessions': content.innerHTML = renderSessions(); break;
+        }
+      }
+
+      // ========================
+      // VIEWS
+      // ========================
+      function renderDashboard() {
+        const c = getCampaign();
+        const activeQuests = c.quests.filter(q => q.status === 'Active');
+        const lastSession = [...c.sessions].sort((a, b) => (b.number - a.number))[0];
+
+        return `
+          ${c.isSample ? `
+            <div class="banner-tip">
+              <div>
+                <strong>✨ Viewing the Sample Campaign!</strong> Explore how everything works, or start your own clean campaign for tomorrow's session.
+              </div>
+              <button class="btn btn-primary btn-sm" data-action="new-campaign">＋ Start My Campaign</button>
+            </div>
+          ` : ''}
+
+          <div class="section-header">
+            <div>
+              <h2>${esc(c.name)}</h2>
+              <div style="font-size:0.9rem; color:var(--text-muted)">
+                ${c.setting ? `🌍 ${esc(c.setting)}` : ''}
+                ${c.setting && c.ageGroup ? ' • ' : ''}
+                ${c.ageGroup ? `🎒 ${esc(c.ageGroup)}` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn" data-action="edit-campaign">✏️ Edit Campaign Info</button>
+              <button class="btn btn-primary" data-action="add-player">＋ Add Player</button>
+              ${state.campaigns.length > 1 ? `<button class="btn btn-danger" data-action="delete-campaign">🗑️ Delete Campaign</button>` : ''}
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="party">
+              <div class="stat-label">Young Heroes</div>
+              <div class="stat-value">${c.players.length}</div>
+              <div class="stat-sub">${c.players.filter(p => p.inspiration).length} with Inspiration ⭐</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="shop">
+              <div class="stat-label">Item Vault</div>
+              <div class="stat-value">${getAllItems().length}</div>
+              <div class="stat-sub">${c.shops.length} saved shop${c.shops.length === 1 ? '' : 's'} 🏪</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="locations">
+              <div class="stat-label">Locations</div>
+              <div class="stat-value">${c.locations.length}</div>
+              <div class="stat-sub">${c.locations.filter(l => l.status === 'Visited' || l.status === 'Safe Haven').length} discovered</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="npcs">
+              <div class="stat-label">NPCs &amp; Friends</div>
+              <div class="stat-value">${c.npcs.length}</div>
+              <div class="stat-sub">${c.npcs.filter(n => n.disposition === 'Friendly').length} friendly allies</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="quests">
+              <div class="stat-label">Active Quests</div>
+              <div class="stat-value">${activeQuests.length}</div>
+              <div class="stat-sub">${c.quests.filter(q => q.status === 'Completed').length} completed</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer" data-action="go-view" data-view="sessions">
+              <div class="stat-label">Sessions Logged</div>
+              <div class="stat-value">${c.sessions.length}</div>
+              <div class="stat-sub">${lastSession ? 'Latest: #' + lastSession.number : 'Ready for Session 1!'}</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-family:var(--font-display)">📜 Campaign Premise</h3>
+                <button class="btn btn-xs" data-action="edit-campaign">Edit</button>
+              </div>
+              <p style="white-space:pre-line; font-size:0.93rem;">
+                ${c.premise ? esc(c.premise) : '<span style="color:var(--text-muted)">Add your adventure hook and story summary here.</span>'}
+              </p>
+              <div class="detail-box dm-secret">
+                <div class="detail-label">DM Prep Notes (Next Session)</div>
+                <div style="white-space:pre-line">${c.dmNotes ? esc(c.dmNotes) : '<span style="color:var(--text-muted)">Jot down quick reminders for tomorrow\'s game.</span>'}</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-family:var(--font-display)">🤝 Kid-Friendly Table Charter</h3>
+                <button class="btn btn-xs" data-action="edit-campaign">Edit</button>
+              </div>
+              <div style="white-space:pre-line; font-size:0.92rem; background:var(--bg); padding:12px; border-radius:9px; border:1px solid var(--border);">
+                ${c.houseRules ? esc(c.houseRules) : '<span style="color:var(--text-muted)">Add your table rules, teamwork expectations, and kid-friendly tone guidelines.</span>'}
+              </div>
+              ${lastSession ? `
+                <div class="detail-box">
+                  <div class="detail-label">Last Session Recap — Session #${esc(lastSession.number)}: ${esc(lastSession.title)}</div>
+                  <div>${esc(lastSession.recap)}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <div class="section-header">
+              <h2>🛡️ Party At-a-Glance</h2>
+              <button class="btn btn-sm" data-action="go-view" data-view="party">Manage Full Party →</button>
+            </div>
+            ${c.players.length === 0 ? `
+              <div class="empty-state">
+                <div class="empty-state-icon">🛡️</div>
+                <h3>No players added yet!</h3>
+                <p style="margin-bottom:14px;">Add your young adventurers so you have their names, characters, AC, HP, and Passive Perception right in front of you.</p>
+                <button class="btn btn-primary" data-action="add-player">＋ Add First Player</button>
+              </div>
+            ` : `
+              <div class="grid-3">
+                ${c.players.map(p => `
+                  <div class="card" style="padding:14px;">
+                    <div class="char-identity">
+                      <div class="char-avatar">${esc(p.avatar || '🛡️')}</div>
+                      <div style="min-width:0">
+                        <div class="char-name">${esc(p.charName)}</div>
+                        <div class="char-player">Player: ${esc(p.playerName)}</div>
+                        <div class="char-meta">Lvl ${esc(p.level)} ${esc(p.species)} ${esc(p.charClass)}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                      <span class="badge badge-green">❤️ ${p.hp}/${p.maxHp} HP</span>
+                      <span class="badge badge-blue">🛡️ AC ${p.ac}</span>
+                      <span class="badge badge-neutral">👁️ PP ${p.pp}</span>
+                      ${p.inspiration ? `<span class="badge badge-gold">⭐ Inspired</span>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderShopAndCompendium() {
+        const allItems = getAllItems();
+        const sources = [...new Set(allItems.map(i => i.source))].sort();
+        const types = [...new Set(allItems.map(i => i.type))].sort();
+        const c = getCampaign();
+
+        return `
+          <div class="tab-bar">
+            <button class="tab-btn ${shopTab === 'generator' ? 'active' : ''}" data-action="shop-tab" data-tab="generator">
+              🏪 Shop Generator ${c.shops.length ? `(${c.shops.length} Saved)` : ''}
+            </button>
+            <button class="tab-btn ${shopTab === 'compendium' ? 'active' : ''}" data-action="shop-tab" data-tab="compendium">
+              🎒 Item Compendium (${allItems.length} Items)
+            </button>
+          </div>
+
+          ${shopTab === 'generator' ? renderShopGeneratorTab(sources) : renderCompendiumTab(allItems, sources, types)}
+        `;
+      }
+
+      function renderShopGeneratorTab(sources) {
+        const c = getCampaign();
+        return `
+          <div class="shop-controls-card">
+            <div class="shop-controls-grid">
+              <div class="field">
+                <label>Shop Type</label>
+                <select id="shopTypeSel" data-action="shop-cfg" data-key="shopType">
+                  ${Object.entries(SHOP_TYPE_LABELS).map(([k, lbl]) =>
+                    `<option value="${k}" ${shopConfig.shopType === k ? 'selected' : ''}>${esc(lbl)}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Settlement / Party Tier</label>
+                <select id="shopTierSel" data-action="shop-cfg" data-key="tier">
+                  <option value="village" ${shopConfig.tier === 'village' ? 'selected' : ''}>Village / Starter (Lvl 1–4)</option>
+                  <option value="town" ${shopConfig.tier === 'town' ? 'selected' : ''}>Town / Regional (Lvl 5–8)</option>
+                  <option value="city" ${shopConfig.tier === 'city' ? 'selected' : ''}>Big City / Capital (Lvl 9–12)</option>
+                  <option value="bazaar" ${shopConfig.tier === 'bazaar' ? 'selected' : ''}>Grand Planar Bazaar (All Rarities)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Items in Stock</label>
+                <select id="shopCountSel" data-action="shop-cfg" data-key="count">
+                  ${[6, 10, 15, 20].map(n => `<option value="${n}" ${Number(shopConfig.count) === n ? 'selected' : ''}>${n} Items</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Pricing Mood</label>
+                <select id="shopPriceSel" data-action="shop-cfg" data-key="pricing">
+                  <option value="variance" ${shopConfig.pricing === 'variance' ? 'selected' : ''}>Haggle Variance (±15%)</option>
+                  <option value="standard" ${shopConfig.pricing === 'standard' ? 'selected' : ''}>Standard 2024 Prices</option>
+                  <option value="discount" ${shopConfig.pricing === 'discount' ? 'selected' : ''}>Friendly Kids Discount (-15%)</option>
+                  <option value="markup" ${shopConfig.pricing === 'markup' ? 'selected' : ''}>Rare Goods Markup (+20%)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Source Book</label>
+                <select id="shopSourceSel" data-action="shop-cfg" data-key="source">
+                  <option value="All" ${shopConfig.source === 'All' ? 'selected' : ''}>All Sources</option>
+                  ${sources.map(s => `<option value="${esc(s)}" ${shopConfig.source === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <button class="btn btn-primary" style="width:100%; padding:10px 14px;" data-action="run-generate-shop">🏪 Generate Shop</button>
+              </div>
+            </div>
+          </div>
+
+          ${currentShop ? `
+            <div class="shop-banner">
+              <div>
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.8px; opacity:0.8;">${esc(currentShop.shopTypeLabel)}</div>
+                <h3>🏪 ${esc(currentShop.name)}</h3>
+                <div style="font-size:0.9rem; margin-top:4px;">
+                  <strong>Shopkeeper:</strong> ${esc(currentShop.keeperName)} (${esc(currentShop.keeperRole)})
+                </div>
+                <div style="font-size:0.84rem; opacity:0.88; margin-top:2px;">
+                  🗣️ <em>${esc(currentShop.keeperQuirk)}</em>
+                </div>
+              </div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                <button class="btn btn-accent btn-sm" data-action="save-current-shop">💾 Save Shop</button>
+                <button class="btn btn-sm" data-action="save-keeper-npc">🧙 Save Keeper as NPC</button>
+                <button class="btn btn-sm" data-action="save-shop-loc">🗺️ Save as Location</button>
+                <button class="btn btn-sm" data-action="print-view">🖨️ Print Menu</button>
+              </div>
+            </div>
+
+            <div class="shop-table-wrap">
+              <table class="shop-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Rarity</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Effect / Summary</th>
+                    <th style="text-align:right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${currentShop.stock.map(row => `
+                    <tr class="${row.qty <= 0 ? 'sold-out' : ''}">
+                      <td>
+                        <strong>${esc(row.name)}</strong>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:3px;">
+                          <span class="badge badge-neutral">${esc(row.type)}</span>
+                          ${row.kidFavorite ? `<span class="badge badge-gold">⭐ Fun</span>` : ''}
+                          ${row.attunement ? `<span class="badge badge-purple">Attune</span>` : ''}
+                        </div>
+                        <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">${esc(row.source)}</div>
+                      </td>
+                      <td><span class="badge ${rarityBadgeClass(row.rarity)}">${esc(row.rarity)}</span></td>
+                      <td><span class="price-tag">${formatPrice(row.priceGp)}</span></td>
+                      <td><strong>${row.qty > 0 ? 'x' + row.qty : 'SOLD'}</strong></td>
+                      <td style="max-width:340px;">${esc(row.summary)}</td>
+                      <td style="text-align:right; white-space:nowrap;">
+                        ${row.qty > 0 ? `<button class="btn btn-xs btn-primary" data-action="buy-shop-item" data-rowid="${esc(row.rowId)}">🛒 Buy / Give</button>` : ''}
+                        <button class="btn btn-xs" data-action="reroll-shop-row" data-rowid="${esc(row.rowId)}" title="Reroll this item">🎲</button>
+                        <button class="btn btn-xs btn-danger" data-action="remove-shop-row" data-rowid="${esc(row.rowId)}" title="Remove">✕</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty-state">
+              <div class="empty-state-icon">🏪</div>
+              <h3>Open a Shop in One Click!</h3>
+              <p style="margin-bottom:14px;">Pick a shop type and town tier above, then click <strong>Generate Shop</strong> for an instant shopkeeper, voice quirk, and priced stock drawn from your 5e / 2024 library.</p>
+              <button class="btn btn-primary" data-action="run-generate-shop">🏪 Generate a Kid-Friendly Curio Shop Now</button>
+            </div>
+          `}
+
+          ${c.shops.length ? `
+            <div style="margin-top:24px;">
+              <div class="section-header">
+                <h2>💾 Saved Campaign Shops (${c.shops.length})</h2>
+              </div>
+              <div class="grid-3">
+                ${c.shops.map(sh => `
+                  <div class="card" style="padding:14px;">
+                    <div>
+                      <strong style="font-family:var(--font-display); font-size:1.05rem;">🏪 ${esc(sh.name)}</strong>
+                      <div style="font-size:0.8rem; color:var(--text-muted)">${esc(sh.shopTypeLabel)} • Keeper: ${esc(sh.keeperName)}</div>
+                      <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${sh.stock.filter(x => x.qty > 0).length} / ${sh.stock.length} items still in stock</div>
+                    </div>
+                    <div style="display:flex; gap:6px; margin-top:auto;">
+                      <button class="btn btn-xs btn-primary" data-action="load-saved-shop" data-id="${esc(sh.id)}">Open Shop</button>
+                      <button class="btn btn-xs btn-danger" data-action="delete-saved-shop" data-id="${esc(sh.id)}">Delete</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function renderCompendiumTab(allItems, sources, types) {
+        const q = itemFilters.q.trim().toLowerCase();
+        let list = allItems.filter(it => {
+          if (itemFilters.rarity !== 'All' && it.rarity !== itemFilters.rarity) return false;
+          if (itemFilters.type !== 'All' && it.type !== itemFilters.type) return false;
+          if (itemFilters.source !== 'All' && it.source !== itemFilters.source) return false;
+          if (itemFilters.kidOnly && !it.kidFavorite) return false;
+          if (q && !(
+            it.name.toLowerCase().includes(q) ||
+            (it.summary || '').toLowerCase().includes(q) ||
+            (it.source || '').toLowerCase().includes(q) ||
+            (it.type || '').toLowerCase().includes(q)
+          )) return false;
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (itemFilters.sort === 'price_asc') return (a.priceGp - b.priceGp) || a.name.localeCompare(b.name);
+          if (itemFilters.sort === 'price_desc') return (b.priceGp - a.priceGp) || a.name.localeCompare(b.name);
+          if (itemFilters.sort === 'rarity') return (RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]) || a.name.localeCompare(b.name);
+          return a.name.localeCompare(b.name);
+        });
+
+        return `
+          <div class="compendium-filters">
+            <div class="field">
+              <label>Search Items</label>
+              <input type="search" id="compSearchInput" value="${esc(itemFilters.q)}" placeholder="Name, effect, spell, keyword..." />
+            </div>
+            <div class="field">
+              <label>Rarity</label>
+              <select data-action="comp-filter" data-key="rarity">
+                ${['All', 'Mundane', 'Common', 'Uncommon', 'Rare', 'Very Rare', 'Legendary'].map(r =>
+                  `<option value="${r}" ${itemFilters.rarity === r ? 'selected' : ''}>${r}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select data-action="comp-filter" data-key="type">
+                <option value="All" ${itemFilters.type === 'All' ? 'selected' : ''}>All Categories</option>
+                ${types.map(t => `<option value="${esc(t)}" ${itemFilters.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Source Book</label>
+              <select data-action="comp-filter" data-key="source">
+                <option value="All" ${itemFilters.source === 'All' ? 'selected' : ''}>All Sources (${sources.length})</option>
+                ${sources.map(s => `<option value="${esc(s)}" ${itemFilters.source === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Sort By</label>
+              <select data-action="comp-filter" data-key="sort">
+                <option value="name" ${itemFilters.sort === 'name' ? 'selected' : ''}>Name (A–Z)</option>
+                <option value="price_asc" ${itemFilters.sort === 'price_asc' ? 'selected' : ''}>Price (Low → High)</option>
+                <option value="price_desc" ${itemFilters.sort === 'price_desc' ? 'selected' : ''}>Price (High → Low)</option>
+                <option value="rarity" ${itemFilters.sort === 'rarity' ? 'selected' : ''}>Rarity</option>
+              </select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" ${itemFilters.kidOnly ? 'checked' : ''} data-action="comp-kid-only" />
+                ⭐ Kid Favorites Only
+              </label>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-primary btn-sm" style="flex:1" data-action="add-custom-item">＋ Add Item</button>
+                <button class="btn btn-sm" data-action="bulk-import-items" title="Paste CSV or Notion export">📥 Bulk / Notion</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+            Showing <strong>${list.length}</strong> of ${allItems.length} items • Pricing uses 2024 DMG / SRD 5.2.1 baseline (consumables at half price).
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">🎒</div>
+              <h3>No items match those filters</h3>
+              <p>Try clearing a filter or adding a custom homebrew item!</p>
+            </div>
+          ` : `
+            <div class="shop-table-wrap">
+              <table class="shop-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Rarity</th>
+                    <th>Avg. Price</th>
+                    <th>Source</th>
+                    <th>Effect / Summary</th>
+                    <th style="text-align:right">Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(it => `
+                    <tr>
+                      <td>
+                        <strong>${esc(it.name)}</strong>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:3px;">
+                          <span class="badge badge-neutral">${esc(it.type)}</span>
+                          ${it.kidFavorite ? `<span class="badge badge-gold">⭐ Fun</span>` : ''}
+                          ${it.attunement ? `<span class="badge badge-purple">Attune</span>` : ''}
+                          ${it.consumable ? `<span class="badge badge-blue">Consumable</span>` : ''}
+                        </div>
+                      </td>
+                      <td><span class="badge ${rarityBadgeClass(it.rarity)}">${esc(it.rarity)}</span></td>
+                      <td><span class="price-tag">${formatPrice(it.priceGp)}</span></td>
+                      <td style="font-size:0.8rem; color:var(--text-muted)">${esc(it.source)}</td>
+                      <td style="max-width:340px;">${esc(it.summary)}</td>
+                      <td style="text-align:right; white-space:nowrap;">
+                        <button class="btn btn-xs btn-primary" data-action="give-comp-item" data-itemname="${esc(it.name)}">🎁 Give</button>
+                        <button class="btn btn-xs" data-action="add-to-shop" data-itemname="${esc(it.name)}" title="Stock in current shop">＋ Shop</button>
+                        ${it.isCustom ? `<button class="btn btn-xs btn-danger" data-action="delete-custom-item" data-id="${esc(it.id)}" title="Delete custom item">✕</button>` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        `;
+      }
+
+      function renderParty() {
+        const c = getCampaign();
+        return `
+          <div class="section-header">
+            <div>
+              <h2>Party Roster (${c.players.length})</h2>
+              <div style="font-size:0.85rem; color:var(--text-muted)">Track HP, Inspiration stars, spotlight moments, pets, and loot in real time.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${c.players.length ? `<button class="btn" data-action="long-rest">⛺ Long Rest (Heal All)</button>` : ''}
+              ${c.players.length ? `<button class="btn" data-action="reset-spotlight">🌟 Reset Spotlight</button>` : ''}
+              <button class="btn btn-primary" data-action="add-player">＋ Add Player / Character</button>
+            </div>
+          </div>
+
+          ${c.players.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">🧙‍♂️</div>
+              <h3>Your adventuring party awaits!</h3>
+              <p style="margin-bottom:14px;">Add each kid's name, character name, class, HP, AC, Passive Perception, and favorite quirk or pet.</p>
+              <button class="btn btn-primary" data-action="add-player">＋ Add First Player</button>
+            </div>
+          ` : `
+            <div class="grid-2">
+              ${c.players.map(p => {
+                const pct = p.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((p.hp / p.maxHp) * 100))) : 0;
+                const barColor = pct > 50 ? 'var(--primary)' : pct > 25 ? 'var(--accent)' : 'var(--danger)';
+                const conds = Array.isArray(p.conditions) ? p.conditions : [];
+                return `
+                  <div class="card">
+                    <div class="char-header">
+                      <div class="char-identity">
+                        <div class="char-avatar">${esc(p.avatar || '🛡️')}</div>
+                        <div style="min-width:0">
+                          <div class="char-name">${esc(p.charName)}</div>
+                          <div class="char-player">Player: ${esc(p.playerName)}</div>
+                          <div class="char-meta">Level ${esc(p.level)} ${esc(p.species)} ${esc(p.charClass)}</div>
+                        </div>
+                      </div>
+                      <button class="btn btn-xs" data-action="edit-player" data-id="${esc(p.id)}">✏️ Edit</button>
+                    </div>
+
+                    <div class="stat-boxes">
+                      <div class="mini-stat">
+                        <div class="mini-stat-label">AC</div>
+                        <div class="mini-stat-val">🛡️ ${esc(p.ac)}</div>
+                      </div>
+                      <div class="mini-stat">
+                        <div class="mini-stat-label">Pass. Perc.</div>
+                        <div class="mini-stat-val">👁️ ${esc(p.pp)}</div>
+                      </div>
+                      <div class="mini-stat">
+                        <div class="mini-stat-label">Init</div>
+                        <div class="mini-stat-val">${Number(p.initMod) >= 0 ? '+' : ''}${esc(p.initMod)}</div>
+                      </div>
+                      <div class="mini-stat">
+                        <div class="mini-stat-label">Speed</div>
+                        <div class="mini-stat-val" style="font-size:0.95rem">${esc(p.speed || '30 ft')}</div>
+                      </div>
+                    </div>
+
+                    <div class="hp-block">
+                      <div class="hp-top">
+                        <span>❤️ Hit Points</span>
+                        <span>${p.hp} / ${p.maxHp}</span>
+                      </div>
+                      <div class="hp-bar-track">
+                        <div class="hp-bar-fill" style="width:${pct}%; background:${barColor}"></div>
+                      </div>
+                      <div class="hp-controls">
+                        <button class="hp-btn-dmg" data-action="hp-delta" data-id="${esc(p.id)}" data-delta="-5">-5</button>
+                        <button class="hp-btn-dmg" data-action="hp-delta" data-id="${esc(p.id)}" data-delta="-1">-1</button>
+                        <button class="hp-btn-heal" data-action="hp-delta" data-id="${esc(p.id)}" data-delta="1">+1</button>
+                        <button class="hp-btn-heal" data-action="hp-delta" data-id="${esc(p.id)}" data-delta="5">+5</button>
+                        <button class="hp-btn-heal" data-action="hp-full" data-id="${esc(p.id)}">Full</button>
+                      </div>
+                    </div>
+
+                    <div class="kid-toggles">
+                      <button class="toggle-chip ${p.inspiration ? 'lit-gold' : ''}" data-action="toggle-inspiration" data-id="${esc(p.id)}">
+                        ${p.inspiration ? '⭐ Inspiration: YES' : '☆ Give Inspiration'}
+                      </button>
+                      <button class="toggle-chip ${p.spotlight > 0 ? 'lit-purple' : ''}" data-action="inc-spotlight" data-id="${esc(p.id)}">
+                        🌟 Spotlight: ${p.spotlight || 0} (+1)
+                      </button>
+                    </div>
+
+                    <div class="conditions-row">
+                      ${conds.map(cond => `
+                        <span class="cond-tag">
+                          ${esc(cond)}
+                          <button data-action="remove-condition" data-id="${esc(p.id)}" data-cond="${esc(cond)}">×</button>
+                        </span>
+                      `).join('')}
+                      <select class="btn btn-xs" style="font-weight:600" data-action="add-condition" data-id="${esc(p.id)}">
+                        <option value="">+ Status</option>
+                        ${COMMON_CONDITIONS.filter(x => !conds.includes(x)).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}
+                      </select>
+                    </div>
+
+                    ${p.favoriteThing ? `
+                      <div class="detail-box">
+                        <div class="detail-label">Pet / Signature Move / Favorite Thing</div>
+                        <div>${esc(p.favoriteThing)}</div>
+                      </div>
+                    ` : ''}
+
+                    ${p.inventory ? `<div style="font-size:0.85rem"><strong>🎒 Cool Loot &amp; Gear:</strong> ${esc(p.inventory)}</div>` : ''}
+                    ${p.notes ? `<div style="font-size:0.84rem; color:var(--text-muted)"><strong>📝 DM Notes:</strong> ${esc(p.notes)}</div>` : ''}
+
+                    <div class="card-actions">
+                      <button class="btn btn-xs btn-danger" data-action="delete-player" data-id="${esc(p.id)}">Delete</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      function renderInitiative() {
+        const c = getCampaign();
+        const init = c.initiative;
+        const list = init.combatants;
+        const active = list[init.activeIndex];
+        const nextIdx = list.length > 1 ? (init.activeIndex + 1) % list.length : -1;
+        const onDeck = nextIdx >= 0 ? list[nextIdx] : null;
+
+        return `
+          ${list.length > 0 ? `
+            <div class="turn-banner">
+              <div>
+                <div class="turn-now-label">Current Turn</div>
+                <div class="turn-now-name">
+                  ${active.isPlayer ? '🛡️' : '👾'} ${esc(active.name)}
+                  ${active.playerName ? `<span style="font-size:1rem; font-weight:500; opacity:0.9">(${esc(active.playerName)})</span>` : ''}
+                </div>
+                ${onDeck ? `
+                  <div class="turn-on-deck">
+                    👉 <strong>On Deck:</strong> ${esc(onDeck.name)}${onDeck.playerName ? ` (${esc(onDeck.playerName)})` : ''} — get ready!
+                  </div>
+                ` : ''}
+              </div>
+              <div class="turn-controls">
+                <span class="round-pill">Round ${init.round}</span>
+                <button class="btn btn-accent" data-action="next-turn" style="padding:10px 18px; font-size:0.96rem;">Next Turn ▶</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="section-header">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" data-action="load-party-init">🛡️ Load Party</button>
+              <button class="btn" data-action="add-monster">👾 Add Monster / Stat Preset</button>
+              ${list.length ? `<button class="btn" data-action="roll-all-init">🎲 Roll All Init</button>` : ''}
+              ${list.length ? `<button class="btn" data-action="sort-init">⬇️ Sort High→Low</button>` : ''}
+            </div>
+            ${list.length ? `<button class="btn btn-danger btn-sm" data-action="clear-init">Reset Encounter</button>` : ''}
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">⚔️</div>
+              <h3>Ready for Action!</h3>
+              <p style="margin-bottom:14px;">Click <strong>Load Party</strong> to pull all your kids' characters in, then pick from <strong>${(DATA.monsters || []).length} built-in 2024 monster &amp; companion stat presets</strong>!</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-primary" data-action="load-party-init">🛡️ Load Party into Initiative</button>
+                <button class="btn" data-action="add-monster">👾 Add Monster / Stat Preset</button>
+              </div>
+            </div>
+          ` : `
+            <div class="init-list">
+              ${list.map((comb, idx) => {
+                const isActive = idx === init.activeIndex;
+                const isDown = comb.hp <= 0;
+                return `
+                  <div class="init-row ${isActive ? 'active-turn' : ''} ${isDown ? 'is-defeated' : ''}">
+                    <div style="text-align:center">
+                      <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Init</div>
+                      <input type="number" class="init-score-input" value="${comb.initiative}" data-action="set-init-score" data-id="${esc(comb.id)}" />
+                    </div>
+                    <div>
+                      <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                        <span class="badge ${comb.isPlayer ? 'badge-green' : 'badge-red'}">${comb.isPlayer ? 'Hero' : 'Foe/NPC'}</span>
+                        <strong style="font-size:1.05rem">${esc(comb.name)}</strong>
+                        ${comb.playerName ? `<span style="font-size:0.85rem; color:var(--primary); font-weight:700;">(${esc(comb.playerName)})</span>` : ''}
+                        ${isActive ? `<span class="badge badge-gold">ACTIVE</span>` : ''}
+                      </div>
+                      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+                        Mod: ${comb.initMod >= 0 ? '+' : ''}${comb.initMod}${comb.notes ? ' • ' + esc(comb.notes) : ''}
+                      </div>
+                    </div>
+                    <div style="text-align:center">
+                      <span class="badge badge-blue">🛡️ AC ${comb.ac}</span>
+                    </div>
+                    <div>
+                      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        <strong style="min-width:66px; font-size:0.9rem;">❤️ ${comb.hp}/${comb.maxHp}</strong>
+                        <button class="btn btn-xs hp-btn-dmg" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="-5">-5</button>
+                        <button class="btn btn-xs hp-btn-dmg" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="-1">-1</button>
+                        <button class="btn btn-xs hp-btn-heal" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="1">+1</button>
+                        <button class="btn btn-xs hp-btn-heal" data-action="init-hp" data-id="${esc(comb.id)}" data-delta="5">+5</button>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                      <button class="btn btn-xs" data-action="set-active-turn" data-idx="${idx}" title="Jump to this turn">▶</button>
+                      <button class="btn btn-xs btn-danger" data-action="remove-init" data-id="${esc(comb.id)}" title="Remove">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      function renderLocations() {
+        const c = getCampaign();
+        const statuses = ['All', 'Safe Haven', 'Visited', 'Undiscovered', 'Danger!', 'Completed'];
+        const filtered = filterState.locations === 'All' ? c.locations : c.locations.filter(l => l.status === filterState.locations);
+        const statusBadge = (s) => s === 'Safe Haven' ? 'badge-green' : s === 'Visited' ? 'badge-blue' : s === 'Danger!' ? 'badge-red' : s === 'Completed' ? 'badge-purple' : 'badge-neutral';
+
+        return `
+          <div class="section-header">
+            <div class="filter-bar">
+              ${statuses.map(s => `<button class="filter-pill ${filterState.locations === s ? 'active' : ''}" data-action="filter" data-group="locations" data-val="${esc(s)}">${esc(s)}</button>`).join('')}
+            </div>
+            <button class="btn btn-primary" data-action="add-location">＋ Add Location</button>
+          </div>
+          ${filtered.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">🗺️</div>
+              <h3>No locations here yet</h3>
+              <p style="margin-bottom:14px;">Map out towns, enchanted forests, spooky castles, and cozy taverns—with read-aloud descriptions and secret DM notes.</p>
+              <button class="btn btn-primary" data-action="add-location">＋ Add Location</button>
+            </div>
+          ` : `
+            <div class="grid-2">
+              ${filtered.map(l => `
+                <div class="card">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                    <div>
+                      <h3 style="font-family:var(--font-display); font-size:1.15rem;">📍 ${esc(l.name)}</h3>
+                      <div style="font-size:0.82rem; color:var(--text-muted)">${esc(l.type || 'Location')}</div>
+                    </div>
+                    <span class="badge ${statusBadge(l.status)}">${esc(l.status)}</span>
+                  </div>
+                  ${l.description ? `<div class="detail-box"><div class="detail-label">What the Players See &amp; Hear</div><div style="white-space:pre-line">${esc(l.description)}</div></div>` : ''}
+                  ${l.notable ? `<div style="font-size:0.86rem"><strong>⭐ Notable Spots:</strong> ${esc(l.notable)}</div>` : ''}
+                  ${l.secrets ? `<div class="detail-box dm-secret"><div class="detail-label">DM Secrets, Traps &amp; Treasure</div><div style="white-space:pre-line">${esc(l.secrets)}</div></div>` : ''}
+                  <div class="card-actions">
+                    <button class="btn btn-xs" data-action="edit-location" data-id="${esc(l.id)}">✏️ Edit</button>
+                    <button class="btn btn-xs btn-danger" data-action="delete-location" data-id="${esc(l.id)}">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      function renderNPCs() {
+        const c = getCampaign();
+        const disps = ['All', 'Friendly', 'Silly / Quirky', 'Neutral', 'Mysterious', 'Villain'];
+        const filtered = filterState.npcs === 'All' ? c.npcs : c.npcs.filter(n => n.disposition === filterState.npcs);
+        const dispBadge = (d) => d === 'Friendly' ? 'badge-green' : d === 'Silly / Quirky' ? 'badge-gold' : d === 'Villain' ? 'badge-red' : d === 'Mysterious' ? 'badge-purple' : 'badge-neutral';
+
+        return `
+          <div class="section-header">
+            <div class="filter-bar">
+              ${disps.map(d => `<button class="filter-pill ${filterState.npcs === d ? 'active' : ''}" data-action="filter" data-group="npcs" data-val="${esc(d)}">${esc(d)}</button>`).join('')}
+            </div>
+            <button class="btn btn-primary" data-action="add-npc">＋ Add NPC</button>
+          </div>
+          ${filtered.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">🧙</div>
+              <h3>No NPCs found</h3>
+              <p style="margin-bottom:14px;">Keep track of shopkeepers, talking animals, quest givers, and goofy villains—complete with voice &amp; quirk cues!</p>
+              <button class="btn btn-primary" data-action="add-npc">＋ Add NPC</button>
+            </div>
+          ` : `
+            <div class="grid-2">
+              ${filtered.map(n => `
+                <div class="card">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                    <div>
+                      <h3 style="font-family:var(--font-display); font-size:1.15rem;">${esc(n.name)}</h3>
+                      <div style="font-size:0.84rem; color:var(--text-muted)">${esc(n.role || 'NPC')}${n.location ? ` • 📍 ${esc(n.location)}` : ''}</div>
+                    </div>
+                    <span class="badge ${dispBadge(n.disposition)}">${esc(n.disposition)}</span>
+                  </div>
+                  ${n.voiceQuirk ? `<div class="detail-box"><div class="detail-label">🗣️ Voice &amp; Personality Quirk</div><div>${esc(n.voiceQuirk)}</div></div>` : ''}
+                  ${n.notes ? `<p style="font-size:0.88rem; white-space:pre-line">${esc(n.notes)}</p>` : ''}
+                  <div class="card-actions">
+                    <button class="btn btn-xs" data-action="edit-npc" data-id="${esc(n.id)}">✏️ Edit</button>
+                    <button class="btn btn-xs btn-danger" data-action="delete-npc" data-id="${esc(n.id)}">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      function renderQuests() {
+        const c = getCampaign();
+        const statuses = ['All', 'Active', 'Available', 'Completed', 'On Hold'];
+        const filtered = filterState.quests === 'All' ? c.quests : c.quests.filter(q => q.status === filterState.quests);
+        const qBadge = (s) => s === 'Active' ? 'badge-gold' : s === 'Completed' ? 'badge-green' : s === 'Available' ? 'badge-blue' : 'badge-neutral';
+
+        return `
+          <div class="section-header">
+            <div class="filter-bar">
+              ${statuses.map(s => `<button class="filter-pill ${filterState.quests === s ? 'active' : ''}" data-action="filter" data-group="quests" data-val="${esc(s)}">${esc(s)}</button>`).join('')}
+            </div>
+            <button class="btn btn-primary" data-action="add-quest">＋ Add Quest</button>
+          </div>
+          ${filtered.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">📜</div>
+              <h3>No quests logged yet</h3>
+              <p style="margin-bottom:14px;">Track main adventures, side-quests, interactive checklists, and rewards for your heroes.</p>
+              <button class="btn btn-primary" data-action="add-quest">＋ Add Quest</button>
+            </div>
+          ` : `
+            <div class="grid-2">
+              ${filtered.map(q => {
+                const objs = Array.isArray(q.objectives) ? q.objectives : [];
+                const doneCount = objs.filter(o => o.done).length;
+                const pct = objs.length ? Math.round((doneCount / objs.length) * 100) : 0;
+                return `
+                  <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                      <div>
+                        <h3 style="font-family:var(--font-display); font-size:1.15rem;">📜 ${esc(q.title)}</h3>
+                        <div style="font-size:0.82rem; color:var(--text-muted)">
+                          ${q.giver ? `From: ${esc(q.giver)}` : ''}${q.giver && q.location ? ' • ' : ''}${q.location ? `📍 ${esc(q.location)}` : ''}
+                        </div>
+                      </div>
+                      <span class="badge ${qBadge(q.status)}">${esc(q.status)}</span>
+                    </div>
+                    ${q.description ? `<p style="font-size:0.89rem; white-space:pre-line">${esc(q.description)}</p>` : ''}
+                    ${objs.length ? `
+                      <div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
+                          <span>Objectives</span><span>${doneCount} / ${objs.length}</span>
+                        </div>
+                        <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                        <div class="checklist">
+                          ${objs.map(o => `
+                            <label class="check-item ${o.done ? 'done' : ''}">
+                              <input type="checkbox" ${o.done ? 'checked' : ''} data-action="toggle-objective" data-qid="${esc(q.id)}" data-oid="${esc(o.id)}" />
+                              <span>${esc(o.text)}</span>
+                            </label>
+                          `).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+                    ${q.reward ? `<div class="detail-box"><div class="detail-label">🎁 Reward</div><div>${esc(q.reward)}</div></div>` : ''}
+                    <div class="card-actions">
+                      <button class="btn btn-xs" data-action="edit-quest" data-id="${esc(q.id)}">✏️ Edit</button>
+                      <button class="btn btn-xs btn-danger" data-action="delete-quest" data-id="${esc(q.id)}">Delete</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      function renderSessions() {
+        const c = getCampaign();
+        const sorted = [...c.sessions].sort((a, b) => Number(b.number) - Number(a.number));
+        return `
+          <div class="section-header">
+            <div>
+              <h2>Session Log &amp; "Previously On..." Recaps</h2>
+              <div style="font-size:0.85rem; color:var(--text-muted)">Capture memorable kid moments and write quick recaps to read aloud next time.</div>
+            </div>
+            <button class="btn btn-primary" data-action="add-session">＋ Log Session</button>
+          </div>
+          ${sorted.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">📖</div>
+              <h3>The chronicle begins tomorrow!</h3>
+              <p style="margin-bottom:14px;">After each session, jot down a 2-sentence recap, the funniest/coolest kid moments, and your cliffhanger for next time.</p>
+              <button class="btn btn-primary" data-action="add-session">＋ Log First Session</button>
+            </div>
+          ` : `
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              ${sorted.map(s => `
+                <div class="card">
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                    <div>
+                      <span class="badge badge-gold">Session #${esc(s.number)}</span>
+                      <span style="font-size:0.84rem; color:var(--text-muted); margin-left:8px;">📅 ${esc(s.date || 'No date')}</span>
+                      <h3 style="font-family:var(--font-display); font-size:1.2rem; margin-top:4px;">${esc(s.title)}</h3>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn btn-xs" data-action="edit-session" data-id="${esc(s.id)}">✏️ Edit</button>
+                      <button class="btn btn-xs btn-danger" data-action="delete-session" data-id="${esc(s.id)}">Delete</button>
+                    </div>
+                  </div>
+                  ${s.recap ? `<div class="detail-box"><div class="detail-label">📣 "Previously On..." Recap (Read Aloud)</div><div style="white-space:pre-line">${esc(s.recap)}</div></div>` : ''}
+                  ${s.moments ? `<div style="font-size:0.9rem"><strong>🌟 Favorite Moments / MVPs:</strong> ${esc(s.moments)}</div>` : ''}
+                  ${s.nextPrep ? `<div class="detail-box dm-secret"><div class="detail-label">🧭 Cliffhanger &amp; Next Session Prep</div><div style="white-space:pre-line">${esc(s.nextPrep)}</div></div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      function renderSearchResults(q) {
+        const c = getCampaign();
+        const match = (obj) => JSON.stringify(obj).toLowerCase().includes(q);
+        const players = c.players.filter(match);
+        const items = getAllItems().filter(it => (it.name + ' ' + it.summary + ' ' + it.source + ' ' + it.type + ' ' + it.rarity).toLowerCase().includes(q)).slice(0, 12);
+        const monsters = (DATA.monsters || []).filter(m => (m.name + ' ' + m.notes + ' ' + m.category + ' cr ' + m.cr).toLowerCase().includes(q)).slice(0, 9);
+        const locations = c.locations.filter(match);
+        const npcs = c.npcs.filter(match);
+        const quests = c.quests.filter(match);
+        const sessions = c.sessions.filter(match);
+        const total = players.length + items.length + monsters.length + locations.length + npcs.length + quests.length + sessions.length;
+
+        if (!total) {
+          return `<div class="empty-state"><div class="empty-state-icon">🔍</div><h3>Nothing matched "${esc(searchQuery)}"</h3><p>Try searching by player, item name, monster, location, or NPC.</p></div>`;
+        }
+
+        return `
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            ${items.length ? `
+              <div>
+                <h3 style="margin-bottom:8px; font-family:var(--font-display)">🎒 Items &amp; Magic Gear (${items.length}${items.length === 12 ? '+' : ''})</h3>
+                <div class="grid-3">
+                  ${items.map(it => `
+                    <div class="card" style="padding:13px; gap:7px;">
+                      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                        <strong>${esc(it.name)}</strong>
+                        <span class="price-tag">${formatPrice(it.priceGp)}</span>
+                      </div>
+                      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                        <span class="badge ${rarityBadgeClass(it.rarity)}">${esc(it.rarity)}</span>
+                        <span class="badge badge-neutral">${esc(it.type)}</span>
+                      </div>
+                      <div style="font-size:0.82rem;">${esc(it.summary)}</div>
+                      <div style="font-size:0.74rem; color:var(--text-muted)">${esc(it.source)}</div>
+                      <div style="display:flex; gap:6px; margin-top:auto;">
+                        <button class="btn btn-xs btn-primary" data-action="give-comp-item" data-itemname="${esc(it.name)}">🎁 Give to Hero</button>
+                        <button class="btn btn-xs" data-action="add-to-shop" data-itemname="${esc(it.name)}">＋ Shop</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${monsters.length ? `
+              <div>
+                <h3 style="margin-bottom:8px; font-family:var(--font-display)">👾 Monster &amp; Companion Presets (${monsters.length})</h3>
+                <div class="grid-3">
+                  ${monsters.map(m => `
+                    <div class="card" style="padding:13px; gap:7px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>${esc(m.name)}</strong>
+                        <span class="badge badge-red">CR ${esc(m.cr)}</span>
+                      </div>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <span class="badge badge-green">❤️ ${m.hp} HP</span>
+                        <span class="badge badge-blue">🛡️ AC ${m.ac}</span>
+                        <span class="badge badge-neutral">Init ${m.initMod >= 0 ? '+' : ''}${m.initMod}</span>
+                      </div>
+                      <div style="font-size:0.82rem;">${esc(m.notes)}</div>
+                      <button class="btn btn-xs btn-primary" style="align-self:flex-start; margin-top:auto;" data-action="quick-add-monster" data-mname="${esc(m.name)}">⚔️ Add to Combat</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${players.length ? `
+              <div>
+                <h3 style="margin-bottom:8px; font-family:var(--font-display)">🛡️ Players &amp; Characters (${players.length})</h3>
+                <div class="grid-3">
+                  ${players.map(p => `
+                    <div class="card" style="padding:14px;">
+                      <strong>${esc(p.avatar || '🛡️')} ${esc(p.charName)}</strong>
+                      <div style="font-size:0.84rem; color:var(--primary)">Player: ${esc(p.playerName)}</div>
+                      <div style="font-size:0.82rem; color:var(--text-muted)">Lvl ${p.level} ${esc(p.species)} ${esc(p.charClass)} • HP ${p.hp}/${p.maxHp} • AC ${p.ac}</div>
+                      <button class="btn btn-xs" style="align-self:flex-start" data-action="edit-player" data-id="${esc(p.id)}">Open / Edit</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${locations.length ? `
+              <div>
+                <h3 style="margin-bottom:8px; font-family:var(--font-display)">🗺️ Locations (${locations.length})</h3>
+                <div class="grid-3">
+                  ${locations.map(l => `
+                    <div class="card" style="padding:14px;">
+                      <strong>📍 ${esc(l.name)}</strong>
+                      <div style="font-size:0.82rem; color:var(--text-muted)">${esc(l.type)} • ${esc(l.status)}</div>
+                      <div style="font-size:0.84rem">${esc((l.description || '').slice(0, 110))}</div>
+                      <button class="btn btn-xs" style="align-self:flex-start" data-action="edit-location" data-id="${esc(l.id)}">Open / Edit</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${npcs.length ? `
+              <div>
+                <h3 style="margin-bottom:8px; font-family:var(--font-display)">🧙 NPCs (${npcs.length})</h3>
+                <div class="grid-3">
+                  ${npcs.map(n => `
+                    <div class="card" style="padding:14px;">
+                      <strong>${esc(n.name)}</strong>
+                      <div style="font-size:0.82rem; color:var(--text-muted)">${esc(n.role)} • ${esc(n.disposition)}</div>
+                      <div style="font-size:0.84rem">${esc(n.voiceQuirk || n.notes || '')}</div>
+                      <button class="btn btn-xs" style="align-self:flex-start" data-action="edit-npc" data-id="${esc(n.id)}">Open / Edit</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${quests.length ? `
+              <div>
+                <h3 style="margin-bottom:8px; font-family:var(--font-display)">📜 Quests (${quests.length})</h3>
+                <div class="grid-3">
+                  ${quests.map(x => `
+                    <div class="card" style="padding:14px;">
+                      <strong>${esc(x.title)}</strong>
+                      <div style="font-size:0.82rem; color:var(--text-muted)">${esc(x.status)} ${x.location ? '• ' + esc(x.location) : ''}</div>
+                      <button class="btn btn-xs" style="align-self:flex-start" data-action="edit-quest" data-id="${esc(x.id)}">Open / Edit</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${sessions.length ? `
+              <div>
+                <h3 style="margin-bottom:8px; font-family:var(--font-display)">📖 Sessions (${sessions.length})</h3>
+                <div class="grid-3">
+                  ${sessions.map(s => `
+                    <div class="card" style="padding:14px;">
+                      <strong>Session #${esc(s.number)}: ${esc(s.title)}</strong>
+                      <div style="font-size:0.84rem">${esc((s.recap || '').slice(0, 120))}</div>
+                      <button class="btn btn-xs" style="align-self:flex-start" data-action="edit-session" data-id="${esc(s.id)}">Open / Edit</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // ========================
+      // DRAWER (DICE / SPARKS / QUICK REF)
+      // ========================
+      function renderDrawer() {
+        document.querySelectorAll('.drawer-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === drawerTab);
+        });
+        const body = document.getElementById('drawerBody');
+
+        if (drawerTab === 'dice') {
+          body.innerHTML = `
+            <div>
+              <div class="detail-label" style="margin-bottom:8px">Quick Dice Roller</div>
+              <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
+                <label style="font-size:0.82rem; font-weight:700;">Mod:</label>
+                <input type="number" id="diceMod" value="0" style="width:64px; padding:5px 8px; border:1px solid var(--border-strong); border-radius:7px; background:var(--bg);" />
+                <select id="diceMode" style="flex:1; padding:5px 8px; border:1px solid var(--border-strong); border-radius:7px; background:var(--bg); font-size:0.84rem;">
+                  <option value="normal">Normal Roll</option>
+                  <option value="adv">Advantage (2x high)</option>
+                  <option value="dis">Disadvantage (2x low)</option>
+                </select>
+              </div>
+              <div class="dice-grid">
+                <button class="die-btn" data-action="roll-die" data-sides="4">d4</button>
+                <button class="die-btn" data-action="roll-die" data-sides="6">d6</button>
+                <button class="die-btn" data-action="roll-die" data-sides="8">d8</button>
+                <button class="die-btn" data-action="roll-die" data-sides="10">d10</button>
+                <button class="die-btn" data-action="roll-die" data-sides="12">d12</button>
+                <button class="die-btn" data-action="roll-die" data-sides="20">d20</button>
+                <button class="die-btn" data-action="roll-die" data-sides="100">d100</button>
+                <button class="die-btn" data-action="roll-2d6">2d6</button>
+              </div>
+            </div>
+            <div class="roll-result-box" id="rollResultBox">
+              ${lastRoll ? `
+                <div style="font-size:0.82rem; color:var(--text-muted)">${esc(lastRoll.detail)}</div>
+                <div class="roll-big-num ${lastRoll.isCrit ? 'crit' : lastRoll.isFumble ? 'fumble' : ''}">${lastRoll.total}</div>
+                ${lastRoll.isCrit ? '<div style="font-size:0.82rem; font-weight:700; color:var(--primary)">🎉 NATURAL 20!</div>' : ''}
+                ${lastRoll.isFumble ? '<div style="font-size:0.82rem; font-weight:700; color:var(--danger)">😅 Natural 1!</div>' : ''}
+              ` : `
+                <div style="font-size:0.8rem; color:var(--text-muted)">Click any die to roll</div>
+                <div class="roll-big-num">—</div>
+              `}
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="detail-label">Recent Rolls</span>
+                <button class="btn btn-xs" data-action="clear-rolls">Clear</button>
+              </div>
+              <div class="roll-history">
+                ${rollHistory.length ? rollHistory.map(r => `
+                  <div class="roll-hist-item"><span>${esc(r.detail)}</span><strong>${r.total}</strong></div>
+                `).join('') : '<div style="font-size:0.82rem; color:var(--text-muted)">No rolls yet.</div>'}
+              </div>
+            </div>
+          `;
+        } else if (drawerTab === 'sparks') {
+          body.innerHTML = `
+            <div>
+              <div class="detail-label" style="margin-bottom:6px">Emergency Kid-Friendly DM Sparks</div>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+                For when the kids ask: <em>"Wait, what's that shopkeeper's name and does he have a pet?!"</em>
+              </p>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:12px;">
+                <button class="btn btn-sm" data-action="spark" data-kind="npc">🧙 Quick NPC</button>
+                <button class="btn btn-sm" data-action="spark" data-kind="pet">🦊 Cute Companion</button>
+                <button class="btn btn-sm" data-action="spark" data-kind="loot">💎 Fun Treasure</button>
+                <button class="btn btn-sm" data-action="spark" data-kind="hook">🗺️ Mini Side-Quest</button>
+                <button class="btn btn-sm" data-action="spark" data-kind="tavern" style="grid-column:1 / -1">🏠 Instant Tavern / Shop Name</button>
+              </div>
+              <div class="spark-card" id="sparkOutput">${lastSpark}</div>
+            </div>
+            <hr style="border:none; border-top:1px solid var(--border)" />
+            <div>
+              <div class="detail-label" style="margin-bottom:6px">Quick Kid-Table Monster Drops</div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">Click any preset to drop it straight into your Initiative tracker!</p>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                ${(DATA.monsters || []).slice(0, 14).map(m => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 9px; background:var(--bg); border:1px solid var(--border); border-radius:8px; font-size:0.82rem;">
+                    <div>
+                      <strong>${esc(m.name)}</strong> <span class="badge badge-neutral">CR ${esc(m.cr)}</span>
+                      <div style="font-size:0.75rem; color:var(--text-muted)">HP ${m.hp} • AC ${m.ac} • Init ${m.initMod >= 0 ? '+' : ''}${m.initMod}</div>
+                    </div>
+                    <button class="btn btn-xs btn-primary" data-action="quick-add-monster" data-mname="${esc(m.name)}">＋ Combat</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          const qr = DATA.quickRules || {};
+          body.innerHTML = `
+            <div>
+              <div class="detail-label" style="margin-bottom:6px">🎯 Difficulty Classes (DC)</div>
+              <table class="ref-table">
+                <thead><tr><th>Difficulty</th><th>DC</th><th>Example</th></tr></thead>
+                <tbody>
+                  ${(qr.dcs || []).map(d => `<tr><td><strong>${esc(d.label)}</strong></td><td><strong>${d.dc}</strong></td><td>${esc(d.example)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div class="detail-label" style="margin-bottom:6px">💰 2024 Magic Item Prices</div>
+              <table class="ref-table">
+                <thead><tr><th>Rarity</th><th>Permanent</th><th>Consumable</th></tr></thead>
+                <tbody>
+                  ${(qr.rarityPrices || []).map(r => `<tr><td><span class="badge ${rarityBadgeClass(r.rarity)}">${esc(r.rarity)}</span></td><td>${esc(r.price)}</td><td>${esc(r.consumable)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div class="detail-label" style="margin-bottom:6px">⚔️ Combat Actions (2024 5e)</div>
+              <div style="display:flex; flex-direction:column; gap:5px; font-size:0.8rem;">
+                ${(qr.combatActions || []).map(a => `<div style="background:var(--bg); padding:6px 8px; border-radius:7px;">• ${esc(a)}</div>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="detail-label" style="margin-bottom:6px">⚡ Common Conditions</div>
+              <div style="display:flex; flex-direction:column; gap:5px; font-size:0.79rem;">
+                ${(qr.conditions || []).map(c => `<div style="background:var(--bg); padding:6px 8px; border-radius:7px;"><strong>${esc(c.name)}:</strong> ${esc(c.text)}</div>`).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // ========================
+      // MODAL SYSTEM & FORMS
+      // ========================
+      function openModal(title, bodyHtml, onSubmit) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        modalSubmitHandler = onSubmit;
+        document.getElementById('modalBackdrop').classList.add('open');
+        const firstInput = document.querySelector('#modalBody input, #modalBody textarea, #modalBody select');
+        if (firstInput) setTimeout(() => firstInput.focus(), 40);
+      }
+
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.remove('open');
+        modalSubmitHandler = null;
+      }
+
+      function openGiveItemModal(itemName, priceText, onConfirm) {
+        const c = getCampaign();
+        if (!c.players.length) {
+          showToast('Add a player in Players & Party first to assign loot!');
+          return;
+        }
+        openModal(`Give "${itemName}" to a Hero`, `
+          <div class="field">
+            <label>Choose Player / Character</label>
+            <select name="playerId" required>
+              ${c.players.map(p => `<option value="${esc(p.id)}">${esc(p.avatar || '🛡️')} ${esc(p.charName)} (${esc(p.playerName)})</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Note / Label (optional)</label>
+            <input name="note" value="${esc(priceText ? `${itemName} (${priceText})` : itemName)}" />
+            <span class="field-hint">This will be appended to the hero's Cool Loot &amp; Gear list.</span>
+          </div>
+        `, (fd) => {
+          const p = c.players.find(x => x.id === fd.get('playerId'));
+          const entry = fd.get('note').trim() || itemName;
+          if (p) {
+            p.inventory = p.inventory ? `${p.inventory}, ${entry}` : entry;
+            if (onConfirm) onConfirm(p);
+            saveState();
+            render();
+            showToast(`🎁 Added ${itemName} to ${p.charName}'s gear!`);
+          }
+        });
+      }
+
+      function openBulkImportModal() {
+        openModal('Bulk Import Items (CSV / Notion / JSON)', `
+          <div class="field">
+            <label>Upload CSV or JSON File (e.g., Notion Database → Export → CSV)</label>
+            <input type="file" id="bulkImportFile" accept=".csv,.tsv,.txt,.json" />
+          </div>
+          <div class="field">
+            <label>Or Paste Rows Here</label>
+            <textarea name="rawText" id="bulkImportText" style="min-height:150px; font-family:monospace; font-size:0.82rem;" placeholder="Name, Type, Rarity, Price, Source, Description&#10;Staff of Sparkles, Wand / Staff / Rod, Common, 90, My Notion, Shoots harmless glitter bolts!&#10;Magic Backpack, Wondrous Item, Uncommon, 350, My Notion, Always has an extra snack inside."></textarea>
+            <span class="field-hint">Supports CSV/TSV with header row (Notion exports work automatically!) or a JSON array of items. Missing prices auto-fill from 2024 rarity defaults.</span>
+          </div>
+        `, (fd) => {
+          const text = (fd.get('rawText') || '').trim();
+          if (!text) return;
+          const rarityDefaults = { Mundane: 10, Common: 100, Uncommon: 400, Rare: 4000, 'Very Rare': 40000, Legendary: 200000 };
+          let parsed = [];
+          try {
+            if (text.startsWith('[') || text.startsWith('{')) {
+              const j = JSON.parse(text);
+              const arr = Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : []);
+              parsed = arr.map(r => ({
+                name: String(r.name || r.Name || r.title || r.Title || '').trim(),
+                type: String(r.type || r.Type || r.category || r.Category || 'Wondrous Item').trim(),
+                rarity: String(r.rarity || r.Rarity || 'Common').trim(),
+                priceGp: parseFloat(String(r.priceGp ?? r.price ?? r.Price ?? r.cost ?? r.Cost ?? '').replace(/[^0-9.]/g, '')),
+                source: String(r.source || r.Source || 'Notion Import').trim(),
+                summary: String(r.summary || r.description || r.Description || r.notes || r.Notes || '').trim()
+              }));
+            } else {
+              const parseCsvLine = (line, delim) => {
+                const cols = []; let cur = '', inQ = false;
+                for (let i = 0; i < line.length; i++) {
+                  const ch = line[i];
+                  if (ch === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+                  else if (ch === delim && !inQ) { cols.push(cur.trim()); cur = ''; }
+                  else cur += ch;
+                }
+                cols.push(cur.trim());
+                return cols;
+              };
+              const lines = text.split(/\r?\n/).filter(l => l.trim());
+              const delim = lines[0].includes('\t') ? '\t' : ',';
+              const first = parseCsvLine(lines[0], delim);
+              const hasHeader = first.some(h => /name|item|title|rarity|price|cost|type|source|desc/i.test(h));
+              const headers = hasHeader ? first.map(h => h.toLowerCase()) : ['name', 'type', 'rarity', 'price', 'source', 'description'];
+              const findCol = (rx, fallback) => { const idx = headers.findIndex(h => rx.test(h)); return idx >= 0 ? idx : fallback; };
+              const iName = findCol(/name|item|title/, 0);
+              const iType = findCol(/type|cat/, 1);
+              const iRar = findCol(/rar/, 2);
+              const iPrice = findCol(/price|cost|gp|value/, 3);
+              const iSrc = findCol(/source|book/, 4);
+              const iDesc = findCol(/desc|summary|effect|note|prop/, 5);
+              for (let r = hasHeader ? 1 : 0; r < lines.length; r++) {
+                const cols = parseCsvLine(lines[r], delim);
+                if (!cols[iName]) continue;
+                parsed.push({
+                  name: cols[iName] || '',
+                  type: cols[iType] || 'Wondrous Item',
+                  rarity: cols[iRar] || 'Common',
+                  priceGp: parseFloat(String(cols[iPrice] || '').replace(/[^0-9.]/g, '')),
+                  source: cols[iSrc] || 'Notion Import',
+                  summary: cols[iDesc] || ''
+                });
+              }
+            }
+          } catch (err) {
+            alert('Could not parse import data: ' + err.message);
+            return;
+          }
+
+          const existing = new Set(getAllItems().map(i => i.name.toLowerCase()));
+          let added = 0;
+          parsed.forEach(p => {
+            if (!p.name || existing.has(p.name.toLowerCase())) return;
+            const normRar = Object.keys(rarityDefaults).find(k => k.toLowerCase() === (p.rarity || '').toLowerCase()) || 'Common';
+            const price = isFinite(p.priceGp) ? p.priceGp : (rarityDefaults[normRar] ?? 100);
+            state.customItems.unshift({
+              id: uid(),
+              name: p.name,
+              type: p.type || 'Wondrous Item',
+              rarity: normRar,
+              priceGp: price,
+              source: p.source || 'Notion Import',
+              shopTags: ['curios', 'peddler', 'general'],
+              summary: p.summary || 'Imported item.'
+            });
+            existing.add(p.name.toLowerCase());
+            added++;
+          });
+          saveState();
+          render();
+          showToast(added ? `📥 Imported ${added} new item${added === 1 ? '' : 's'} into Item Vault!` : 'No new unique items found to import.');
+        });
+      }
+
+      function openCustomItemModal() {
+        openModal('Add Custom / Homebrew Item', `
+          <div class="form-grid">
+            <div class="field full">
+              <label>Item Name *</label>
+              <input name="name" required placeholder="e.g., Hat of Flying Pancakes" />
+            </div>
+            <div class="field">
+              <label>Category / Type</label>
+              <select name="type">
+                ${['Wondrous Item', 'Weapon', 'Armor', 'Potion', 'Scroll', 'Ring', 'Wand / Staff / Rod', 'Adventuring Gear', 'Tool', 'Pet / Mount', 'Pet Gear'].map(t => `<option value="${t}">${t}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Rarity</label>
+              <select name="rarity">
+                ${['Mundane', 'Common', 'Uncommon', 'Rare', 'Very Rare', 'Legendary'].map(r => `<option value="${r}" ${r === 'Common' ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Average Price (in GP)</label>
+              <input type="number" step="0.01" min="0" name="priceGp" value="75" />
+              <span class="field-hint">Use 0.5 for 5 sp, 0.05 for 5 cp.</span>
+            </div>
+            <div class="field">
+              <label>Source Book</label>
+              <input name="source" value="Custom / Homebrew" />
+            </div>
+            <div class="field">
+              <label>Shop Type</label>
+              <select name="shopTag">
+                ${Object.entries(SHOP_TYPE_LABELS).map(([k, lbl]) => `<option value="${k}">${esc(lbl)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" style="justify-content:center; gap:8px;">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="kidFavorite" checked /> ⭐ Mark as Kid Favorite</label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="attunement" /> Requires Attunement</label>
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="consumable" /> Consumable</label>
+            </div>
+            <div class="field full">
+              <label>Effect / Quick Summary *</label>
+              <textarea name="summary" required placeholder="What cool thing does this item do?"></textarea>
+            </div>
+          </div>
+        `, (fd) => {
+          const item = {
+            id: uid(),
+            name: fd.get('name').trim(),
+            type: fd.get('type'),
+            rarity: fd.get('rarity'),
+            priceGp: parseFloat(fd.get('priceGp')) || 0,
+            source: fd.get('source').trim() || 'Custom / Homebrew',
+            shopTags: [fd.get('shopTag'), 'peddler'],
+            kidFavorite: fd.get('kidFavorite') === 'on',
+            attunement: fd.get('attunement') === 'on',
+            consumable: fd.get('consumable') === 'on',
+            summary: fd.get('summary').trim()
+          };
+          state.customItems.unshift(item);
+          saveState();
+          render();
+          showToast(`Added "${item.name}" to your Item Vault!`);
+        });
+      }
+
+      function openCampaignModal(isNew) {
+        const c = isNew ? createBlankCampaign('', '', '') : getCampaign();
+        openModal(isNew ? 'Create New Campaign' : 'Edit Campaign Info', `
+          <div class="form-grid">
+            <div class="field full">
+              <label>Campaign Name *</label>
+              <input name="name" required value="${esc(c.name)}" placeholder="e.g., Heroes of Sunbrook" />
+            </div>
+            <div class="field">
+              <label>World / Setting</label>
+              <input name="setting" value="${esc(c.setting)}" placeholder="e.g., Forgotten Realms / Homebrew" />
+            </div>
+            <div class="field">
+              <label>Age Group &amp; Tone</label>
+              <input name="ageGroup" value="${esc(c.ageGroup)}" placeholder="e.g., Ages 8–11, Fun & Heroic" />
+            </div>
+            <div class="field full">
+              <label>Campaign Premise / Story Hook</label>
+              <textarea name="premise" placeholder="What is the big adventure about?">${esc(c.premise)}</textarea>
+            </div>
+            <div class="field full">
+              <label>Kid-Friendly Table Charter &amp; House Rules</label>
+              <textarea name="houseRules" placeholder="Teamwork rules, non-lethal knockouts, Inspiration rules...">${esc(c.houseRules)}</textarea>
+            </div>
+            <div class="field full">
+              <label>DM Prep Notes</label>
+              <textarea name="dmNotes" placeholder="Notes for tomorrow's session...">${esc(c.dmNotes)}</textarea>
+            </div>
+          </div>
+        `, (fd) => {
+          if (isNew) {
+            const nc = createBlankCampaign(fd.get('name').trim(), fd.get('setting').trim(), fd.get('ageGroup').trim());
+            nc.premise = fd.get('premise').trim();
+            nc.houseRules = fd.get('houseRules').trim();
+            nc.dmNotes = fd.get('dmNotes').trim();
+            state.campaigns.push(nc);
+            state.activeCampaignId = nc.id;
+            currentView = 'dashboard';
+            showToast('New campaign created! Ready for players.');
+          } else {
+            c.name = fd.get('name').trim() || c.name;
+            c.setting = fd.get('setting').trim();
+            c.ageGroup = fd.get('ageGroup').trim();
+            c.premise = fd.get('premise').trim();
+            c.houseRules = fd.get('houseRules').trim();
+            c.dmNotes = fd.get('dmNotes').trim();
+            showToast('Campaign updated.');
+          }
+          saveState();
+          render();
+        });
+      }
+
+      function openPlayerModal(existing) {
+        const p = existing || {
+          playerName: '', charName: '', species: '', charClass: '', level: 1,
+          avatar: '🛡️', hp: 10, maxHp: 10, ac: 12, pp: 10, initMod: 0, speed: '30 ft',
+          favoriteThing: '', inventory: '', notes: ''
+        };
+        openModal(existing ? `Edit ${p.charName}` : 'Add Player & Character', `
+          <div class="form-grid">
+            <div class="field">
+              <label>Player Name (Kid's Name) *</label>
+              <input name="playerName" required value="${esc(p.playerName)}" placeholder="e.g., Sam" />
+            </div>
+            <div class="field">
+              <label>Character Name *</label>
+              <input name="charName" required value="${esc(p.charName)}" placeholder="e.g., Thorin Sparkshield" />
+            </div>
+            <div class="field">
+              <label>Species / Race</label>
+              <input name="species" value="${esc(p.species)}" placeholder="e.g., Elf, Dragonborn, Tabaxi" />
+            </div>
+            <div class="field">
+              <label>Class</label>
+              <input name="charClass" value="${esc(p.charClass)}" placeholder="e.g., Fighter, Wizard, Druid" />
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Level</label><input type="number" name="level" min="1" max="20" value="${esc(p.level)}" /></div>
+            <div class="field"><label>Max HP</label><input type="number" name="maxHp" min="1" value="${esc(p.maxHp)}" /></div>
+            <div class="field"><label>Current HP</label><input type="number" name="hp" min="0" value="${esc(p.hp)}" /></div>
+            <div class="field"><label>Armor Class (AC)</label><input type="number" name="ac" min="1" value="${esc(p.ac)}" /></div>
+            <div class="field"><label>Passive Perception</label><input type="number" name="pp" min="1" value="${esc(p.pp)}" /></div>
+            <div class="field"><label>Initiative Mod</label><input type="number" name="initMod" value="${esc(p.initMod)}" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Speed</label><input name="speed" value="${esc(p.speed || '30 ft')}" placeholder="30 ft" /></div>
+            <div class="field">
+              <label>Character Icon</label>
+              <select name="avatar">${AVATAR_OPTIONS.map(ic => `<option value="${ic}" ${p.avatar === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select>
+            </div>
+            <div class="field full">
+              <label>Pet, Companion, or Favorite Signature Move</label>
+              <input name="favoriteThing" value="${esc(p.favoriteThing)}" placeholder="e.g., Baby wolf pup named Frosty; loves casting Firebolt" />
+            </div>
+            <div class="field full">
+              <label>Cool Loot, Magic Items &amp; Gold</label>
+              <textarea name="inventory" placeholder="Starting gear, magic trinkets, gold pieces...">${esc(p.inventory)}</textarea>
+            </div>
+            <div class="field full">
+              <label>DM Notes (playstyle, hooks, preferences)</label>
+              <textarea name="notes" placeholder="e.g., Shy at first—give puzzle opportunities; loves talking to animals">${esc(p.notes)}</textarea>
+            </div>
+          </div>
+        `, (fd) => {
+          const c = getCampaign();
+          const maxHp = Math.max(1, parseInt(fd.get('maxHp'), 10) || 10);
+          const curHpRaw = parseInt(fd.get('hp'), 10);
+          const hp = existing ? Math.max(0, isNaN(curHpRaw) ? maxHp : curHpRaw) : (isNaN(curHpRaw) || (curHpRaw === 10 && maxHp !== 10) ? maxHp : Math.max(0, curHpRaw));
+          const payload = {
+            id: existing ? existing.id : uid(),
+            playerName: fd.get('playerName').trim(),
+            charName: fd.get('charName').trim(),
+            species: fd.get('species').trim(),
+            charClass: fd.get('charClass').trim(),
+            level: Math.max(1, parseInt(fd.get('level'), 10) || 1),
+            avatar: fd.get('avatar') || '🛡️',
+            maxHp, hp,
+            ac: parseInt(fd.get('ac'), 10) || 10,
+            pp: parseInt(fd.get('pp'), 10) || 10,
+            initMod: parseInt(fd.get('initMod'), 10) || 0,
+            speed: fd.get('speed').trim() || '30 ft',
+            inspiration: existing ? !!existing.inspiration : false,
+            spotlight: existing ? (existing.spotlight || 0) : 0,
+            conditions: existing ? (existing.conditions || []) : [],
+            favoriteThing: fd.get('favoriteThing').trim(),
+            inventory: fd.get('inventory').trim(),
+            notes: fd.get('notes').trim()
+          };
+          if (existing) {
+            const idx = c.players.findIndex(x => x.id === existing.id);
+            if (idx >= 0) c.players[idx] = payload;
+            const ic = c.initiative.combatants.find(x => x.playerId === existing.id);
+            if (ic) {
+              ic.name = payload.charName;
+              ic.playerName = payload.playerName;
+              ic.hp = payload.hp;
+              ic.maxHp = payload.maxHp;
+              ic.ac = payload.ac;
+              ic.initMod = payload.initMod;
+            }
+            showToast(`Updated ${payload.charName}.`);
+          } else {
+            c.players.push(payload);
+            showToast(`Added ${payload.charName} (${payload.playerName})!`);
+          }
+          saveState();
+          render();
+        });
+      }
+
+      function openMonsterModal() {
+        const categories = [...new Set((DATA.monsters || []).map(m => m.category))];
+        openModal('Add Monster / NPC (or Pick Stat Preset)', `
+          <div class="field" style="background:var(--accent-soft); padding:11px 12px; border-radius:9px; border:1px solid var(--accent);">
+            <label style="color:var(--text);">⚡ Quick-Fill from 2024 Stat Presets (${(DATA.monsters || []).length} Monsters &amp; Companions)</label>
+            <select id="monsterPresetSelect" data-action="apply-monster-preset">
+              <option value="">— Choose a preset (or enter custom stats below) —</option>
+              ${categories.map(cat => `
+                <optgroup label="${esc(cat)}">
+                  ${(DATA.monsters || []).filter(m => m.category === cat).map(m =>
+                    `<option value="${esc(m.name)}">${esc(m.name)} — CR ${esc(m.cr)} (HP ${m.hp}, AC ${m.ac})</option>`
+                  ).join('')}
+                </optgroup>
+              `).join('')}
+            </select>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Monster / NPC Name *</label><input name="name" id="mName" required placeholder="e.g., Goblin Warrior" /></div>
+            <div class="field"><label>How Many? (auto-numbers)</label><input type="number" name="count" min="1" max="12" value="1" /></div>
+            <div class="field"><label>Hit Points (HP)</label><input type="number" name="hp" id="mHp" min="1" value="10" /></div>
+            <div class="field"><label>Armor Class (AC)</label><input type="number" name="ac" id="mAc" min="1" value="13" /></div>
+            <div class="field"><label>Initiative Mod</label><input type="number" name="initMod" id="mInit" value="1" /></div>
+            <div class="field">
+              <label>Auto-Roll Initiative?</label>
+              <select name="autoRoll"><option value="yes">Yes (d20 + Mod)</option><option value="no">No (Set to 10)</option></select>
+            </div>
+            <div class="field full"><label>Quick Attack / Stat Note</label><input name="notes" id="mNotes" placeholder="e.g., Scimitar +4 (1d6+2), BA Disengage/Hide" /></div>
+          </div>
+        `, (fd) => {
+          const c = getCampaign();
+          const name = fd.get('name').trim();
+          const count = Math.max(1, Math.min(12, parseInt(fd.get('count'), 10) || 1));
+          const hp = Math.max(1, parseInt(fd.get('hp'), 10) || 10);
+          const ac = parseInt(fd.get('ac'), 10) || 12;
+          const initMod = parseInt(fd.get('initMod'), 10) || 0;
+          const autoRoll = fd.get('autoRoll') === 'yes';
+          const notes = fd.get('notes').trim();
+          for (let i = 1; i <= count; i++) {
+            const roll = autoRoll ? (Math.floor(Math.random() * 20) + 1 + initMod) : 10;
+            c.initiative.combatants.push({
+              id: uid(), isPlayer: false, name: count > 1 ? `${name} ${i}` : name,
+              playerName: '', hp, maxHp: hp, ac, initMod, initiative: roll, notes
+            });
+          }
+          sortCombatants(c);
+          saveState();
+          render();
+          showToast(`Added ${count > 1 ? count + 'x ' : ''}${name} to combat.`);
+        });
+      }
+
+      function openLocationModal(existing) {
+        const l = existing || { name: '', type: 'Town / Village', status: 'Undiscovered', description: '', notable: '', secrets: '' };
+        openModal(existing ? `Edit ${l.name}` : 'Add Campaign Location', `
+          <div class="form-grid">
+            <div class="field"><label>Location Name *</label><input name="name" required value="${esc(l.name)}" placeholder="e.g., Crystal Cavern" /></div>
+            <div class="field"><label>Type / Region</label><input name="type" value="${esc(l.type)}" placeholder="e.g., Town, Forest, Dungeon, Tavern" /></div>
+            <div class="field full">
+              <label>Discovery Status</label>
+              <select name="status">${['Safe Haven', 'Visited', 'Undiscovered', 'Danger!', 'Completed'].map(s => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+            </div>
+            <div class="field full"><label>What the Kids See, Hear &amp; Smell (Read-Aloud)</label><textarea name="description">${esc(l.description)}</textarea></div>
+            <div class="field full"><label>Notable Landmarks / Shops / Encounters</label><input name="notable" value="${esc(l.notable)}" /></div>
+            <div class="field full"><label>DM Secrets, Traps &amp; Treasure</label><textarea name="secrets">${esc(l.secrets)}</textarea></div>
+          </div>
+        `, (fd) => {
+          const c = getCampaign();
+          const payload = {
+            id: existing ? existing.id : uid(),
+            name: fd.get('name').trim(), type: fd.get('type').trim(), status: fd.get('status'),
+            description: fd.get('description').trim(), notable: fd.get('notable').trim(), secrets: fd.get('secrets').trim()
+          };
+          if (existing) {
+            const idx = c.locations.findIndex(x => x.id === existing.id);
+            if (idx >= 0) c.locations[idx] = payload;
+          } else {
+            c.locations.push(payload);
+          }
+          saveState();
+          render();
+          showToast(`Saved location: ${payload.name}`);
+        });
+      }
+
+      function openNPCModal(existing) {
+        const c = getCampaign();
+        const n = existing || { name: '', role: '', location: '', disposition: 'Friendly', voiceQuirk: '', notes: '' };
+        openModal(existing ? `Edit ${n.name}` : 'Add NPC or Companion', `
+          <div class="form-grid">
+            <div class="field"><label>NPC Name *</label><input name="name" required value="${esc(n.name)}" placeholder="e.g., Captain Barnacle" /></div>
+            <div class="field"><label>Role / Title</label><input name="role" value="${esc(n.role)}" placeholder="e.g., Skyship Pilot, Talking Frog" /></div>
+            <div class="field">
+              <label>Location</label>
+              <input name="location" list="locSuggestions" value="${esc(n.location)}" />
+              <datalist id="locSuggestions">${c.locations.map(l => `<option value="${esc(l.name)}"></option>`).join('')}</datalist>
+            </div>
+            <div class="field">
+              <label>Disposition</label>
+              <select name="disposition">${['Friendly', 'Silly / Quirky', 'Neutral', 'Mysterious', 'Villain'].map(d => `<option value="${d}" ${n.disposition === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
+            </div>
+            <div class="field full"><label>Voice &amp; Quirk Cue</label><input name="voiceQuirk" value="${esc(n.voiceQuirk)}" /></div>
+            <div class="field full"><label>Notes &amp; Party Relationship</label><textarea name="notes">${esc(n.notes)}</textarea></div>
+          </div>
+        `, (fd) => {
+          const payload = {
+            id: existing ? existing.id : uid(),
+            name: fd.get('name').trim(), role: fd.get('role').trim(), location: fd.get('location').trim(),
+            disposition: fd.get('disposition'), voiceQuirk: fd.get('voiceQuirk').trim(), notes: fd.get('notes').trim()
+          };
+          if (existing) {
+            const idx = c.npcs.findIndex(x => x.id === existing.id);
+            if (idx >= 0) c.npcs[idx] = payload;
+          } else {
+            c.npcs.push(payload);
+          }
+          saveState();
+          render();
+          showToast(`Saved NPC: ${payload.name}`);
+        });
+      }
+
+      function openQuestModal(existing) {
+        const c = getCampaign();
+        const q = existing || { title: '', status: 'Active', giver: '', location: '', reward: '', description: '', objectives: [] };
+        const objText = (q.objectives || []).map(o => (o.done ? '[x] ' : '') + o.text).join('\n');
+        openModal(existing ? `Edit ${q.title}` : 'Add Quest or Story Hook', `
+          <div class="form-grid">
+            <div class="field full"><label>Quest Title *</label><input name="title" required value="${esc(q.title)}" /></div>
+            <div class="field">
+              <label>Status</label>
+              <select name="status">${['Active', 'Available', 'Completed', 'On Hold'].map(s => `<option value="${s}" ${q.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Quest Giver</label><input name="giver" value="${esc(q.giver)}" /></div>
+            <div class="field"><label>Location</label><input name="location" value="${esc(q.location)}" /></div>
+            <div class="field"><label>Reward</label><input name="reward" value="${esc(q.reward)}" /></div>
+            <div class="field full"><label>Description</label><textarea name="description">${esc(q.description)}</textarea></div>
+            <div class="field full">
+              <label>Objectives Checklist (one per line)</label>
+              <textarea name="objectives">${esc(objText)}</textarea>
+            </div>
+          </div>
+        `, (fd) => {
+          const objectives = fd.get('objectives').split('\n').map(s => s.trim()).filter(Boolean).map(line => ({
+            id: uid(), text: line.replace(/^\[[x ]\]\s*/i, ''), done: /^\[x\]\s*/i.test(line)
+          }));
+          const payload = {
+            id: existing ? existing.id : uid(),
+            title: fd.get('title').trim(), status: fd.get('status'), giver: fd.get('giver').trim(),
+            location: fd.get('location').trim(), reward: fd.get('reward').trim(),
+            description: fd.get('description').trim(), objectives
+          };
+          if (existing) {
+            const idx = c.quests.findIndex(x => x.id === existing.id);
+            if (idx >= 0) c.quests[idx] = payload;
+          } else {
+            c.quests.push(payload);
+          }
+          saveState();
+          render();
+          showToast(`Saved quest: ${payload.title}`);
+        });
+      }
+
+      function openSessionModal(existing) {
+        const c = getCampaign();
+        const nextNum = c.sessions.length ? Math.max(...c.sessions.map(s => Number(s.number) || 0)) + 1 : 1;
+        const s = existing || { number: nextNum, date: new Date().toISOString().slice(0, 10), title: '', recap: '', moments: '', nextPrep: '' };
+        openModal(existing ? `Edit Session #${s.number}` : 'Log a Campaign Session', `
+          <div class="form-grid">
+            <div class="field"><label>Session #</label><input type="number" name="number" min="0" value="${esc(s.number)}" /></div>
+            <div class="field"><label>Date</label><input type="date" name="date" value="${esc(s.date)}" /></div>
+            <div class="field full"><label>Episode / Session Title *</label><input name="title" required value="${esc(s.title)}" /></div>
+            <div class="field full"><label>"Previously On..." Recap</label><textarea name="recap">${esc(s.recap)}</textarea></div>
+            <div class="field full"><label>Favorite Kid Moments / MVPs</label><textarea name="moments">${esc(s.moments)}</textarea></div>
+            <div class="field full"><label>Cliffhanger &amp; Next Session Prep</label><textarea name="nextPrep">${esc(s.nextPrep)}</textarea></div>
+          </div>
+        `, (fd) => {
+          const payload = {
+            id: existing ? existing.id : uid(),
+            number: parseInt(fd.get('number'), 10) || 0, date: fd.get('date'), title: fd.get('title').trim(),
+            recap: fd.get('recap').trim(), moments: fd.get('moments').trim(), nextPrep: fd.get('nextPrep').trim()
+          };
+          if (existing) {
+            const idx = c.sessions.findIndex(x => x.id === existing.id);
+            if (idx >= 0) c.sessions[idx] = payload;
+          } else {
+            c.sessions.push(payload);
+          }
+          saveState();
+          render();
+          showToast(`Saved Session #${payload.number}!`);
+        });
+      }
+
+      function sortCombatants(c) {
+        const activeId = c.initiative.combatants[c.initiative.activeIndex]?.id;
+        c.initiative.combatants.sort((a, b) => (b.initiative - a.initiative) || (b.initMod - a.initMod));
+        if (activeId) {
+          const newIdx = c.initiative.combatants.findIndex(x => x.id === activeId);
+          c.initiative.activeIndex = newIdx >= 0 ? newIdx : 0;
+        } else {
+          c.initiative.activeIndex = 0;
+        }
+      }
+
+      // Dice & Sparks
+      function rollDice(sides, count = 1) {
+        const modEl = document.getElementById('diceMod');
+        const modeEl = document.getElementById('diceMode');
+        const mod = parseInt(modEl?.value, 10) || 0;
+        const mode = modeEl?.value || 'normal';
+        let total, detail, isCrit = false, isFumble = false;
+
+        if (count === 1 && mode !== 'normal') {
+          const r1 = Math.floor(Math.random() * sides) + 1;
+          const r2 = Math.floor(Math.random() * sides) + 1;
+          const chosen = mode === 'adv' ? Math.max(r1, r2) : Math.min(r1, r2);
+          total = chosen + mod;
+          detail = `d${sides} (${mode === 'adv' ? 'Adv' : 'Dis'}: ${r1}, ${r2} → ${chosen})${mod ? (mod > 0 ? ' + ' + mod : ' - ' + Math.abs(mod)) : ''}`;
+          if (sides === 20 && chosen === 20) isCrit = true;
+          if (sides === 20 && chosen === 1) isFumble = true;
+        } else {
+          const rolls = [];
+          for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * sides) + 1);
+          total = rolls.reduce((a, b) => a + b, 0) + mod;
+          detail = `${count}d${sides} [${rolls.join(', ')}]${mod ? (mod > 0 ? ' + ' + mod : ' - ' + Math.abs(mod)) : ''}`;
+          if (count === 1 && sides === 20 && rolls[0] === 20) isCrit = true;
+          if (count === 1 && sides === 20 && rolls[0] === 1) isFumble = true;
+        }
+
+        lastRoll = { detail, total, isCrit, isFumble };
+        rollHistory.unshift({ detail, total });
+        rollHistory = rollHistory.slice(0, 12);
+        renderDrawer();
+      }
+
+      const SPARKS = {
+        npc: [
+          '<strong>Pipkin Thistlewick</strong> (Gnome Baker) — Squeaky voice, accidentally bakes pies that float 2 feet off the table.',
+          '<strong>Captain Barnaby</strong> (Retired Tortle Sailor) — Talks super slowly, gives surprisingly awesome treasure map hints.',
+          '<strong>Mabel Moonbeam</strong> (Tabaxi Librarian) — Whispers dramatically, trades riddles for snacks.',
+          '<strong>Grumble the Friendly Troll</strong> — Huge booming voice, collects shiny teacups and hates loud sneezing.',
+          '<strong>Sir Reginald Quacks</strong> (Awakened Duck Knight) — Insists everyone address him properly; wears a tiny tin helmet.',
+          '<strong>Tilly Tinkergear</strong> (Goblin Inventor) — Fast-talking, always covered in harmless glitter from her latest gadget.'
+        ],
+        pet: [
+          '<strong>Pebble</strong> — A palm-sized baby stone-golem that wags its tail when fed shiny pebbles.',
+          '<strong>Noodle</strong> — A tiny cloud-ferret that turns fluffy pink whenever someone tells a joke.',
+          '<strong>Bramble</strong> — A miniature moss-hedgehog whose back sprouts one tasty blueberry per day.',
+          '<strong>Spark</strong> — A cheerful lantern-moth that glows brighter when danger or secret doors are nearby.',
+          '<strong>Waffles</strong> — A chubby frog wearing a leaf hat who can jump 20 feet straight up.'
+        ],
+        loot: [
+          '<strong>Cloak of Billowing (75 gp)</strong> — Billows heroically on command (Xanathar\'s Guide)!',
+          '<strong>Spoon of Warm Soup (65 gp)</strong> — Turns plain water into piping-hot soup 3/day!',
+          '<strong>Wand of Pyrotechnics (90 gp)</strong> — Fires harmless colorful fireworks 60 ft into the sky!',
+          '<strong>Bag of Tricks (400 gp)</strong> — Pull 3 fuzzy balls/day that turn into friendly animals!',
+          '<strong>Almiraj Unicorn Bunny (50 gp)</strong> — Adorable horned bunny buddy from Animal Handler\'s Manual!'
+        ],
+        hook: [
+          '<strong>The Runaway Pie Cart:</strong> An enchanted bakery wagon sprouted legs and is racing through town—catch it without squishing the pies!',
+          '<strong>The Grumpy Bridge Troll\'s Riddle:</strong> A troll won\'t let travelers pass unless someone teaches him a brand-new knock-knock joke.',
+          '<strong>Baby Griffon in the Belfry:</strong> A lost baby griffon is stuck on the village bell tower and only trusts heroes with snacks.',
+          '<strong>The Backwards Woods:</strong> Everyone who steps into the glade talks backwards until they return a fairy\'s borrowed silver bell.',
+          '<strong>The Giant Slime\'s Lost Shiny:</strong> A friendly translucent slime swallowed the mayor\'s keys—retrieve them without popping it!'
+        ],
+        tavern: [
+          '<strong>The Giggling Griffin Inn</strong> — Serves fizzy root-beer floats and warm honey-pretzels.',
+          '<strong>The Bouncing Barrel Bakery &amp; Tap</strong> — Run by three halfling triplets who juggle teapots.',
+          '<strong>The Sleepy Owlbear Lodge</strong> — A giant stuffed owlbear greets guests at the door (secretly it winks!).',
+          '<strong>Starlight &amp; Cinnamon</strong> — Treehouse tavern connected by glowing rope bridges.'
+        ]
+      };
+
+      // ========================
+      // GLOBAL EVENTS
+      // ========================
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('.nav-btn');
+        if (navBtn) {
+          currentView = navBtn.dataset.view;
+          searchQuery = '';
+          document.getElementById('globalSearch').value = '';
+          document.getElementById('sidebar').classList.remove('open');
+          render();
+          return;
+        }
+
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const action = el.dataset.action;
+        const c = getCampaign();
+
+        switch (action) {
+          case 'toggle-sidebar': document.getElementById('sidebar').classList.toggle('open'); break;
+          case 'open-drawer':
+            renderDrawer();
+            document.getElementById('toolsDrawer').classList.add('open');
+            break;
+          case 'close-drawer': document.getElementById('toolsDrawer').classList.remove('open'); break;
+          case 'drawer-tab':
+            drawerTab = el.dataset.tab;
+            renderDrawer();
+            break;
+          case 'close-modal': closeModal(); break;
+          case 'go-view':
+            currentView = el.dataset.view;
+            searchQuery = '';
+            document.getElementById('globalSearch').value = '';
+            render();
+            break;
+          case 'quick-shop':
+            currentView = 'shop';
+            shopTab = 'generator';
+            searchQuery = '';
+            document.getElementById('globalSearch').value = '';
+            generateShop();
+            break;
+          case 'shop-tab':
+            shopTab = el.dataset.tab;
+            render();
+            break;
+          case 'run-generate-shop':
+            generateShop();
+            break;
+          case 'save-current-shop':
+            if (currentShop) {
+              const copy = JSON.parse(JSON.stringify(currentShop));
+              const idx = c.shops.findIndex(x => x.id === copy.id);
+              if (idx >= 0) c.shops[idx] = copy;
+              else c.shops.unshift(copy);
+              saveState();
+              render();
+              showToast(`💾 Saved "${copy.name}" to your campaign!`);
+            }
+            break;
+          case 'load-saved-shop': {
+            const sh = c.shops.find(x => x.id === el.dataset.id);
+            if (sh) {
+              currentShop = JSON.parse(JSON.stringify(sh));
+              render();
+              showToast(`Opened "${sh.name}".`);
+            }
+            break;
+          }
+          case 'delete-saved-shop':
+            c.shops = c.shops.filter(x => x.id !== el.dataset.id);
+            saveState();
+            render();
+            showToast('Saved shop removed.');
+            break;
+          case 'save-keeper-npc':
+            if (currentShop) {
+              c.npcs.push({
+                id: uid(),
+                name: currentShop.keeperName,
+                role: `${currentShop.keeperRole} (${currentShop.name})`,
+                location: currentShop.name,
+                disposition: 'Friendly',
+                voiceQuirk: currentShop.keeperQuirk,
+                notes: `Runs ${currentShop.name} (${currentShop.shopTypeLabel}).`
+              });
+              saveState();
+              render();
+              showToast(`🧙 Saved ${currentShop.keeperName} to NPCs!`);
+            }
+            break;
+          case 'save-shop-loc':
+            if (currentShop) {
+              c.locations.push({
+                id: uid(),
+                name: currentShop.name,
+                type: currentShop.shopTypeLabel,
+                status: 'Safe Haven',
+                description: `A bustling shop run by ${currentShop.keeperName} (${currentShop.keeperRole}).`,
+                notable: `Featured stock: ${currentShop.stock.slice(0, 4).map(x => x.name).join(', ')}`,
+                secrets: `Keeper quirk: ${currentShop.keeperQuirk}`
+              });
+              saveState();
+              render();
+              showToast(`🗺️ Saved ${currentShop.name} to Locations!`);
+            }
+            break;
+          case 'buy-shop-item': {
+            const row = currentShop?.stock?.find(r => r.rowId === el.dataset.rowid);
+            if (row && row.qty > 0) {
+              openGiveItemModal(row.name, formatPrice(row.priceGp), () => {
+                row.qty = Math.max(0, row.qty - 1);
+                const saved = c.shops.find(x => x.id === currentShop.id);
+                if (saved) saved.stock = JSON.parse(JSON.stringify(currentShop.stock));
+              });
+            }
+            break;
+          }
+          case 'reroll-shop-row': {
+            if (!currentShop) break;
+            const idx = currentShop.stock.findIndex(r => r.rowId === el.dataset.rowid);
+            if (idx >= 0) {
+              const pool = getShopPool(currentShop.shopType, currentShop.source);
+              const used = new Set(currentShop.stock.map(r => r.name));
+              const pick = pickWeightedItem(pool, TIER_WEIGHTS[currentShop.tier] || TIER_WEIGHTS.village, used);
+              if (pick) {
+                currentShop.stock[idx] = makeShopRow(pick, currentShop.pricing);
+                render();
+                showToast(`🎲 Swapped in ${pick.name}!`);
+              } else {
+                showToast('No more unique items in this pool to swap!');
+              }
+            }
+            break;
+          }
+          case 'remove-shop-row':
+            if (currentShop) {
+              currentShop.stock = currentShop.stock.filter(r => r.rowId !== el.dataset.rowid);
+              render();
+            }
+            break;
+          case 'give-comp-item': {
+            const it = getAllItems().find(x => x.name === el.dataset.itemname);
+            if (it) openGiveItemModal(it.name, '');
+            break;
+          }
+          case 'add-to-shop': {
+            const it = getAllItems().find(x => x.name === el.dataset.itemname);
+            if (it) {
+              if (!currentShop) generateShop();
+              currentShop.stock.unshift(makeShopRow(it, currentShop.pricing || 'standard'));
+              showToast(`＋ Added ${it.name} to "${currentShop.name}"!`);
+              if (currentView === 'shop') render();
+            }
+            break;
+          }
+          case 'add-custom-item': openCustomItemModal(); break;
+          case 'bulk-import-items': openBulkImportModal(); break;
+          case 'delete-custom-item':
+            state.customItems = state.customItems.filter(x => x.id !== el.dataset.id);
+            saveState();
+            render();
+            showToast('Custom item deleted.');
+            break;
+          case 'quick-add-monster': {
+            const m = (DATA.monsters || []).find(x => x.name === el.dataset.mname);
+            if (m) {
+              c.initiative.combatants.push({
+                id: uid(), isPlayer: false, name: m.name, playerName: '',
+                hp: m.hp, maxHp: m.hp, ac: m.ac, initMod: m.initMod,
+                initiative: Math.floor(Math.random() * 20) + 1 + m.initMod,
+                notes: `CR ${m.cr} • ${m.notes}`
+              });
+              sortCombatants(c);
+              saveState();
+              render();
+              showToast(`⚔️ Added ${m.name} to Initiative!`);
+            }
+            break;
+          }
+          case 'toggle-theme':
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+            break;
+          case 'print-view': window.print(); break;
+          case 'export-data': {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `questkeeper-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON downloaded!');
+            break;
+          }
+          case 'import-data': document.getElementById('importFileInput').click(); break;
+
+          // Campaigns
+          case 'new-campaign': openCampaignModal(true); break;
+          case 'edit-campaign': openCampaignModal(false); break;
+          case 'delete-campaign':
+            if (state.campaigns.length <= 1) return;
+            if (confirm(`Delete campaign "${c.name}"? This cannot be undone.`)) {
+              state.campaigns = state.campaigns.filter(x => x.id !== c.id);
+              state.activeCampaignId = state.campaigns[0].id;
+              saveState();
+              render();
+              showToast('Campaign deleted.');
+            }
+            break;
+
+          // Players
+          case 'add-player': openPlayerModal(null); break;
+          case 'edit-player': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) openPlayerModal(p);
+            break;
+          }
+          case 'delete-player': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p && confirm(`Remove ${p.charName} (${p.playerName}) from the party?`)) {
+              c.players = c.players.filter(x => x.id !== p.id);
+              c.initiative.combatants = c.initiative.combatants.filter(x => x.playerId !== p.id);
+              if (c.initiative.activeIndex >= c.initiative.combatants.length) c.initiative.activeIndex = 0;
+              saveState();
+              render();
+              showToast('Player removed.');
+            }
+            break;
+          }
+          case 'hp-delta': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            const delta = parseInt(el.dataset.delta, 10) || 0;
+            if (p) {
+              p.hp = Math.max(0, Math.min(p.maxHp, p.hp + delta));
+              const ic = c.initiative.combatants.find(x => x.playerId === p.id);
+              if (ic) ic.hp = p.hp;
+              saveState();
+              render();
+            }
+            break;
+          }
+          case 'hp-full': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) {
+              p.hp = p.maxHp;
+              const ic = c.initiative.combatants.find(x => x.playerId === p.id);
+              if (ic) ic.hp = p.hp;
+              saveState();
+              render();
+              showToast(`${p.charName} healed to full HP!`);
+            }
+            break;
+          }
+          case 'long-rest':
+            c.players.forEach(p => { p.hp = p.maxHp; p.conditions = []; });
+            c.initiative.combatants.forEach(ic => { if (ic.isPlayer) ic.hp = ic.maxHp; });
+            saveState();
+            render();
+            showToast('⛺ Long Rest complete! Everyone is healed and refreshed.');
+            break;
+          case 'reset-spotlight':
+            c.players.forEach(p => { p.spotlight = 0; });
+            saveState();
+            render();
+            showToast('Spotlight counters reset for the new session.');
+            break;
+          case 'toggle-inspiration': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) {
+              p.inspiration = !p.inspiration;
+              saveState();
+              render();
+              showToast(p.inspiration ? `⭐ Inspiration awarded to ${p.charName}!` : `Inspiration used by ${p.charName}.`);
+            }
+            break;
+          }
+          case 'inc-spotlight': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) { p.spotlight = (p.spotlight || 0) + 1; saveState(); render(); }
+            break;
+          }
+          case 'remove-condition': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) { p.conditions = (p.conditions || []).filter(x => x !== el.dataset.cond); saveState(); render(); }
+            break;
+          }
+
+          // Initiative
+          case 'load-party-init': {
+            let added = 0;
+            c.players.forEach(p => {
+              if (!c.initiative.combatants.some(x => x.playerId === p.id)) {
+                const mod = parseInt(p.initMod, 10) || 0;
+                c.initiative.combatants.push({
+                  id: uid(), playerId: p.id, isPlayer: true, name: p.charName, playerName: p.playerName,
+                  hp: p.hp, maxHp: p.maxHp, ac: p.ac, initMod: mod,
+                  initiative: Math.floor(Math.random() * 20) + 1 + mod, notes: ''
+                });
+                added++;
+              }
+            });
+            sortCombatants(c);
+            saveState();
+            render();
+            showToast(added ? `Loaded ${added} hero${added > 1 ? 'es' : ''} into Initiative!` : 'All party members are already in combat.');
+            break;
+          }
+          case 'add-monster': openMonsterModal(); break;
+          case 'roll-all-init':
+            c.initiative.combatants.forEach(comb => { comb.initiative = Math.floor(Math.random() * 20) + 1 + (parseInt(comb.initMod, 10) || 0); });
+            c.initiative.activeIndex = 0;
+            c.initiative.round = 1;
+            sortCombatants(c);
+            saveState();
+            render();
+            showToast('Rolled fresh initiative for everyone!');
+            break;
+          case 'sort-init': sortCombatants(c); saveState(); render(); break;
+          case 'next-turn':
+            if (c.initiative.combatants.length > 0) {
+              c.initiative.activeIndex++;
+              if (c.initiative.activeIndex >= c.initiative.combatants.length) { c.initiative.activeIndex = 0; c.initiative.round++; }
+              saveState();
+              render();
+            }
+            break;
+          case 'set-active-turn': c.initiative.activeIndex = parseInt(el.dataset.idx, 10) || 0; saveState(); render(); break;
+          case 'init-hp': {
+            const comb = c.initiative.combatants.find(x => x.id === el.dataset.id);
+            const delta = parseInt(el.dataset.delta, 10) || 0;
+            if (comb) {
+              comb.hp = Math.max(0, Math.min(comb.maxHp, comb.hp + delta));
+              if (comb.playerId) {
+                const p = c.players.find(x => x.id === comb.playerId);
+                if (p) p.hp = comb.hp;
+              }
+              saveState();
+              render();
+            }
+            break;
+          }
+          case 'remove-init':
+            c.initiative.combatants = c.initiative.combatants.filter(x => x.id !== el.dataset.id);
+            if (c.initiative.activeIndex >= c.initiative.combatants.length) c.initiative.activeIndex = 0;
+            saveState();
+            render();
+            break;
+          case 'clear-init':
+            if (confirm('Clear the current initiative tracker?')) {
+              c.initiative = { round: 1, activeIndex: 0, combatants: [] };
+              saveState();
+              render();
+              showToast('Encounter cleared.');
+            }
+            break;
+
+          // Locations, NPCs, Quests, Sessions
+          case 'add-location': openLocationModal(null); break;
+          case 'edit-location': { const l = c.locations.find(x => x.id === el.dataset.id); if (l) openLocationModal(l); break; }
+          case 'delete-location': { const l = c.locations.find(x => x.id === el.dataset.id); if (l && confirm(`Delete "${l.name}"?`)) { c.locations = c.locations.filter(x => x.id !== l.id); saveState(); render(); } break; }
+          case 'add-npc': openNPCModal(null); break;
+          case 'edit-npc': { const n = c.npcs.find(x => x.id === el.dataset.id); if (n) openNPCModal(n); break; }
+          case 'delete-npc': { const n = c.npcs.find(x => x.id === el.dataset.id); if (n && confirm(`Delete "${n.name}"?`)) { c.npcs = c.npcs.filter(x => x.id !== n.id); saveState(); render(); } break; }
+          case 'add-quest': openQuestModal(null); break;
+          case 'edit-quest': { const q = c.quests.find(x => x.id === el.dataset.id); if (q) openQuestModal(q); break; }
+          case 'delete-quest': { const q = c.quests.find(x => x.id === el.dataset.id); if (q && confirm(`Delete "${q.title}"?`)) { c.quests = c.quests.filter(x => x.id !== q.id); saveState(); render(); } break; }
+          case 'add-session': openSessionModal(null); break;
+          case 'edit-session': { const s = c.sessions.find(x => x.id === el.dataset.id); if (s) openSessionModal(s); break; }
+          case 'delete-session': { const s = c.sessions.find(x => x.id === el.dataset.id); if (s && confirm(`Delete Session #${s.number}?`)) { c.sessions = c.sessions.filter(x => x.id !== s.id); saveState(); render(); } break; }
+
+          // Filters, Dice, Sparks
+          case 'filter': filterState[el.dataset.group] = el.dataset.val; render(); break;
+          case 'roll-die': rollDice(parseInt(el.dataset.sides, 10), 1); break;
+          case 'roll-2d6': rollDice(6, 2); break;
+          case 'clear-rolls': rollHistory = []; lastRoll = null; renderDrawer(); break;
+          case 'spark': {
+            const arr = SPARKS[el.dataset.kind] || SPARKS.npc;
+            lastSpark = arr[Math.floor(Math.random() * arr.length)];
+            renderDrawer();
+            break;
+          }
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const el = e.target;
+        const c = getCampaign();
+
+        if (el.id === 'campaignSelect') {
+          state.activeCampaignId = el.value;
+          currentShop = null;
+          saveState();
+          render();
+          return;
+        }
+
+        if (el.id === 'bulkImportFile') {
+          const file = el.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const ta = document.getElementById('bulkImportText');
+            if (ta) ta.value = reader.result || '';
+          };
+          reader.readAsText(file);
+          return;
+        }
+
+        if (el.id === 'importFileInput') {
+          const file = el.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(reader.result);
+              if (imported && Array.isArray(imported.campaigns) && imported.campaigns.length > 0) {
+                if (!Array.isArray(imported.customItems)) imported.customItems = [];
+                state = imported;
+                applyTheme();
+                saveState();
+                render();
+                showToast('Backup restored successfully!');
+              } else {
+                alert('That file does not look like a QuestKeeper backup.');
+              }
+            } catch (err) {
+              alert('Could not read JSON file: ' + err.message);
+            }
+          };
+          reader.readAsText(file);
+          el.value = '';
+          return;
+        }
+
+        const action = el.dataset.action;
+        if (action === 'add-condition' && el.value) {
+          const p = c.players.find(x => x.id === el.dataset.id);
+          if (p) {
+            if (!Array.isArray(p.conditions)) p.conditions = [];
+            if (!p.conditions.includes(el.value)) p.conditions.push(el.value);
+            saveState();
+            render();
+          }
+        } else if (action === 'toggle-objective') {
+          const q = c.quests.find(x => x.id === el.dataset.qid);
+          const o = q?.objectives?.find(x => x.id === el.dataset.oid);
+          if (o) { o.done = el.checked; saveState(); render(); }
+        } else if (action === 'set-init-score') {
+          const comb = c.initiative.combatants.find(x => x.id === el.dataset.id);
+          if (comb) { comb.initiative = parseInt(el.value, 10) || 0; saveState(); }
+        } else if (action === 'shop-cfg') {
+          shopConfig[el.dataset.key] = el.value;
+        } else if (action === 'comp-filter') {
+          itemFilters[el.dataset.key] = el.value;
+          render();
+        } else if (action === 'comp-kid-only') {
+          itemFilters.kidOnly = el.checked;
+          render();
+        } else if (action === 'apply-monster-preset' && el.value) {
+          const m = (DATA.monsters || []).find(x => x.name === el.value);
+          if (m) {
+            document.getElementById('mName').value = m.name;
+            document.getElementById('mHp').value = m.hp;
+            document.getElementById('mAc').value = m.ac;
+            document.getElementById('mInit').value = m.initMod;
+            document.getElementById('mNotes').value = `CR ${m.cr} (${m.speed}) • ${m.notes}`;
+          }
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'globalSearch') {
+          searchQuery = e.target.value;
+          render();
+        } else if (e.target.id === 'compSearchInput') {
+          itemFilters.q = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const inp = document.getElementById('compSearchInput');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        }
+      });
+
+      document.getElementById('modalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (modalSubmitHandler) {
+          const fd = new FormData(e.target);
+          modalSubmitHandler(fd);
+          closeModal();
+        }
+      });
+
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          document.getElementById('toolsDrawer').classList.remove('open');
+        }
+      });
+
+      // Boot
+      applyTheme();
+      renderDrawer();
+      render();
+    })();
+  </script>
+</body>
+</html>
