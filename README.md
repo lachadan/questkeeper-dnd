@@ -2,20 +2,18 @@
 
 A zero-setup, offline-ready web application built for Dungeon Masters running D&D campaigns for school-aged kids.
 
-## How to Open & Use
-1. Keep **`index.html`** and **`compendium-data.js`** in the same folder.
-2. Double-click **`index.html`** to open it in any web browser (Chrome, Edge, Safari, Firefox) — **no internet, install, or server required**.
-3. Explore the pre-loaded sample campaign (*The Whispering Woods & The Stolen Starlight*) or click **＋ Start My Campaign** to start fresh for tomorrow's session.
+- **Live Web App (Phone, Tablet & Laptop):** https://lachadan.github.io/questkeeper-dnd/
+- **Offline Local Use:** Keep all files in the same folder and double-click `index.html`.
+- **Add to Phone Home Screen:** Open the live link in Safari/Chrome and tap **Add to Home Screen** for the custom QuestKeeper dragon icon!
 
 ## What's Included
-- **🏪 Shop Generator & Item Vault (`compendium-data.js`)**:
-  - **220+ items** compiled across your library: *2024 PHB / DMG (SRD 5.2.1)*, *Xanathar's Guide*, *Tasha's Cauldron*, *Animal Handler's Manual*, *Fizban's Treasury of Dragons*, *Bigby: Glory of the Giants*, *Wild Beyond the Witchlight*, *Eberron: Rising from the Last War*, *The Griffon's Saddlebag*, and *Vault of Magic*.
-  - Average prices follow the **2024 DMG / SRD 5.2.1** baseline (Common 100 gp, Uncommon 400 gp, Rare 4,000 gp, Very Rare 40,000 gp, Legendary 200,000 gp; consumables half price).
-  - **1-Click Generate Shop** button (also right in the top bar!): pick Shop Type (*Curiosities, General Store, Blacksmith, Apothecary, Arcane Emporium, Pet & Mount Outfitter, Traveling Peddler*), Town/Party Tier, Stock Count, and Pricing Mood. Generates a Shop Name, Shopkeeper + Voice/Quirk cue, priced inventory, **Buy / Give to Hero**, **Reroll Slot**, **Save Shop to Campaign**, **Save Keeper as NPC**, and **Print Shop Menu**.
-  - **Item Compendium Lookup**: Filter by Rarity, Category, Source Book, or **⭐ Kid Favorites Only**, sort by price/rarity, give items directly to any hero, or add your own custom homebrew items.
-- **⚔️ Initiative & Combat + 50 Monster & Companion Stat Presets**:
-  - 1-click **Load Party**, **Current Turn + "On Deck"** callout banner, and a **Quick-Fill Stat Preset dropdown** with 50 monsters & cute companions (CR 0–7) from the *2024 SRD 5.2.1* and *Animal Handler's Manual*.
-- **🛡️ Players & Party Roster**: Player + character names, AC, HP quick buttons, Passive Perception, Inspiration stars, Spotlight counter, conditions, pets/favorite moves, and loot.
-- **🗺️ Locations, 🧙 NPCs, 📜 Quests, 📖 Session Recaps**: Full campaign management with read-aloud descriptions, DM secrets, voice cues, interactive quest checklists, and `"Previously On..."` recaps.
-- **🎲 DM Quick Tools Drawer**: Dice roller (with Advantage/Disadvantage), Emergency Kid-Friendly DM Sparks, Quick Monster Drops, and a **2024 5e Quick Rules Cheat Sheet** (DCs, Magic Item Prices, Combat Actions, Conditions).
-- **Auto-Save + Backups**: Saves automatically in your browser (`localStorage`), with **💾 Export / 📂 Import JSON** backups and clean **🖨️ Print** styling.
+- **🛡️ Players, Gold Pouches & Party Treasure Chest**: Player + character names, AC, HP quick buttons, Passive Perception, **Hero Gold Pouch**, shared **Party Treasure Chest** (with 1-click **Split Evenly**), Inspiration stars, Spotlight counter, conditions, pets/favorite moves, and loot.
+- **🏆 Adventure Milestones & Collectible Hero Badges**: Campaign milestone progress bar with **🎉 Party Level Up!** fanfare, plus 12 built-in kid-friendly Hero Badges (*Friend to Animals, Master of Riddles, Brave Shield, Silliest Plan That Worked*, etc.) and custom badges.
+- **🏪 Shop Generator & 540-Item Vault**:
+  - 540 items across *2024 PHB/DMG (SRD 5.2.1)*, *Xanathar's Guide*, *Xanathar's Lost Notes*, *Tasha's Cauldron*, *Animal Handler's Manual*, *The Amethyst Dragon's Hoard of Everything*, *Fizban's*, *Bigby's*, *Wild Beyond the Witchlight*, *Eberron / Frontiers of Eberron*, *Arcanis*, *Strixhaven*, *Ravnica*, *Wildemount*, *Griffon's Saddlebag*, and *Vault of Magic*.
+  - **🛒 Buy / Give** auto-deducts from a Hero's Gold Pouch, the Party Treasure Chest, or gives as Free Quest Loot!
+  - **📥 Bulk / Notion Import** accepts CSV/TSV (Notion database exports) or JSON.
+- **🧸 One-Click Kid-Safe Encounter Builder & Initiative Tracker**: Pick party size, level, difficulty, and theme to generate balanced kid-safe encounters (with non-lethal/morale tips) and load straight into Initiative alongside 50 monster & companion stat presets.
+- **👀 Player-Facing "TV / Tablet View" Mode**: Hides DM secrets, traps, DM notes, and masks exact monster HP behind colorful status badges (`💚 Healthy / 💛 Scratched / 🧡 Bloodied / ❤️ Almost Down! / 💫 Knocked Out / Fled!`).
+- **🔊 Built-In Offline Soundboard**: 10 Web Audio sound effects (*Nat 20 Fanfare, Nat 1 Boing, Sword Clash, Magic Sparkle, Gold Coins, Level Up, Creaky Door, Monster Roar, Shop Bell, Hero Badge*)—works with zero external files!
+- **☁️ Cloud Sync (Laptop ↔ Phone / Tablet)**: Sync privately across devices using a Secret GitHub Gist + 1-step Phone Setup Code, plus JSON Export/Import and Print view.
