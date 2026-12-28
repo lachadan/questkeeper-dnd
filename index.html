@@ -971,7 +971,7 @@
       <label for="campaignSelect">Active Campaign</label>
       <div class="campaign-select-row">
         <select id="campaignSelect" aria-label="Select campaign"></select>
-        <button class="icon-btn-dark" data-action="new-campaign" title="Create New Campaign">＋</button>
+        <button class="icon-btn-dark dm-only" data-action="new-campaign" title="Create New Campaign">＋</button>
       </div>
     </div>
 
@@ -1010,7 +1010,7 @@
     </nav>
 
     <div class="sidebar-footer">
-      <div class="sidebar-footer-row">
+      <div class="sidebar-footer-row dm-only">
         <button data-action="export-data" title="Download backup JSON">💾 Export</button>
         <button data-action="import-data" title="Restore from backup JSON">📂 Import</button>
       </div>
@@ -1685,7 +1685,7 @@
                 ${c.ageGroup ? `🎒 ${esc(c.ageGroup)}` : ''}
               </div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="dm-only" style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn" data-action="edit-campaign">✏️ Edit Campaign Info</button>
               <button class="btn btn-primary" data-action="add-player">＋ Add Player</button>
               ${state.campaigns.length > 1 ? `<button class="btn btn-danger" data-action="delete-campaign">🗑️ Delete Campaign</button>` : ''}
@@ -1731,7 +1731,7 @@
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h3 style="font-family:var(--font-display)">📜 Campaign Premise</h3>
-                <button class="btn btn-xs" data-action="edit-campaign">Edit</button>
+                <button class="btn btn-xs dm-only" data-action="edit-campaign">Edit</button>
               </div>
               <p style="white-space:pre-line; font-size:0.93rem;">
                 ${c.premise ? esc(c.premise) : '<span style="color:var(--text-muted)">Add your adventure hook and story summary here.</span>'}
@@ -1745,7 +1745,7 @@
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h3 style="font-family:var(--font-display)">🤝 Kid-Friendly Table Charter</h3>
-                <button class="btn btn-xs" data-action="edit-campaign">Edit</button>
+                <button class="btn btn-xs dm-only" data-action="edit-campaign">Edit</button>
               </div>
               <div style="white-space:pre-line; font-size:0.92rem; background:var(--bg); padding:12px; border-radius:9px; border:1px solid var(--border);">
                 ${c.houseRules ? esc(c.houseRules) : '<span style="color:var(--text-muted)">Add your table rules, teamwork expectations, and kid-friendly tone guidelines.</span>'}
@@ -1769,7 +1769,7 @@
                 <div class="empty-state-icon">🛡️</div>
                 <h3>No players added yet!</h3>
                 <p style="margin-bottom:14px;">Add your young adventurers so you have their names, characters, AC, HP, and Passive Perception right in front of you.</p>
-                <button class="btn btn-primary" data-action="add-player">＋ Add First Player</button>
+                <button class="btn btn-primary dm-only" data-action="add-player">＋ Add First Player</button>
               </div>
             ` : `
               <div class="grid-3">
@@ -1821,7 +1821,7 @@
       function renderShopGeneratorTab(sources) {
         const c = getCampaign();
         return `
-          <div class="shop-controls-card">
+          <div class="shop-controls-card dm-only">
             <div class="shop-controls-grid">
               <div class="field">
                 <label>Shop Type</label>
@@ -1880,7 +1880,7 @@
                   🗣️ <em>${esc(currentShop.keeperQuirk)}</em>
                 </div>
               </div>
-              <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <div class="dm-only" style="display:flex; gap:7px; flex-wrap:wrap;">
                 <button class="btn btn-accent btn-sm" data-action="save-current-shop">💾 Save Shop</button>
                 <button class="btn btn-sm" data-action="save-keeper-npc">🧙 Save Keeper as NPC</button>
                 <button class="btn btn-sm" data-action="save-shop-loc">🗺️ Save as Location</button>
@@ -1897,7 +1897,7 @@
                     <th>Price</th>
                     <th>Stock</th>
                     <th>Effect / Summary</th>
-                    <th style="text-align:right">Actions</th>
+                    <th class="dm-only" style="text-align:right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1916,7 +1916,7 @@
                       <td><span class="price-tag">${formatPrice(row.priceGp)}</span></td>
                       <td><strong>${row.qty > 0 ? 'x' + row.qty : 'SOLD'}</strong></td>
                       <td style="max-width:340px;">${esc(row.summary)}</td>
-                      <td style="text-align:right; white-space:nowrap;">
+                      <td class="dm-only" style="text-align:right; white-space:nowrap;">
                         ${row.qty > 0 ? `<button class="btn btn-xs btn-primary" data-action="buy-shop-item" data-rowid="${esc(row.rowId)}">🛒 Buy / Give</button>` : ''}
                         <button class="btn btn-xs" data-action="reroll-shop-row" data-rowid="${esc(row.rowId)}" title="Reroll this item">🎲</button>
                         <button class="btn btn-xs btn-danger" data-action="remove-shop-row" data-rowid="${esc(row.rowId)}" title="Remove">✕</button>
@@ -1931,7 +1931,7 @@
               <div class="empty-state-icon">🏪</div>
               <h3>Open a Shop in One Click!</h3>
               <p style="margin-bottom:14px;">Pick a shop type and town tier above, then click <strong>Generate Shop</strong> for an instant shopkeeper, voice quirk, and priced stock drawn from your 5e / 2024 library.</p>
-              <button class="btn btn-primary" data-action="run-generate-shop">🏪 Generate a Kid-Friendly Curio Shop Now</button>
+              <button class="btn btn-primary dm-only" data-action="run-generate-shop">🏪 Generate a Kid-Friendly Curio Shop Now</button>
             </div>
           `}
 
@@ -1950,7 +1950,7 @@
                     </div>
                     <div style="display:flex; gap:6px; margin-top:auto;">
                       <button class="btn btn-xs btn-primary" data-action="load-saved-shop" data-id="${esc(sh.id)}">Open Shop</button>
-                      <button class="btn btn-xs btn-danger" data-action="delete-saved-shop" data-id="${esc(sh.id)}">Delete</button>
+                      <button class="btn btn-xs btn-danger dm-only" data-action="delete-saved-shop" data-id="${esc(sh.id)}">Delete</button>
                     </div>
                   </div>
                 `).join('')}
@@ -2025,7 +2025,7 @@
                 <input type="checkbox" ${itemFilters.kidOnly ? 'checked' : ''} data-action="comp-kid-only" />
                 ⭐ Kid Favorites Only
               </label>
-              <div style="display:flex; gap:6px;">
+              <div class="dm-only" style="display:flex; gap:6px;">
                 <button class="btn btn-primary btn-sm" style="flex:1" data-action="add-custom-item">＋ Add Item</button>
                 <button class="btn btn-sm" data-action="bulk-import-items" title="Paste CSV or Notion export">📥 Bulk / Notion</button>
               </div>
@@ -2052,7 +2052,7 @@
                     <th>Avg. Price</th>
                     <th>Source</th>
                     <th>Effect / Summary</th>
-                    <th style="text-align:right">Quick Actions</th>
+                    <th class="dm-only" style="text-align:right">Quick Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2071,7 +2071,7 @@
                       <td><span class="price-tag">${formatPrice(it.priceGp)}</span></td>
                       <td style="font-size:0.8rem; color:var(--text-muted)">${esc(it.source)}</td>
                       <td style="max-width:340px;">${esc(it.summary)}</td>
-                      <td style="text-align:right; white-space:nowrap;">
+                      <td class="dm-only" style="text-align:right; white-space:nowrap;">
                         <button class="btn btn-xs btn-primary" data-action="give-comp-item" data-itemname="${esc(it.name)}">🎁 Give</button>
                         <button class="btn btn-xs" data-action="add-to-shop" data-itemname="${esc(it.name)}" title="Stock in current shop">＋ Shop</button>
                         ${it.isCustom ? `<button class="btn btn-xs btn-danger" data-action="delete-custom-item" data-id="${esc(it.id)}" title="Delete custom item">✕</button>` : ''}
@@ -2121,7 +2121,7 @@
               <div class="empty-state-icon">🧙‍♂️</div>
               <h3>Your adventuring party awaits!</h3>
               <p style="margin-bottom:14px;">Add each kid's name, character name, class, HP, AC, Passive Perception, Gold, and favorite quirk or pet.</p>
-              <button class="btn btn-primary" data-action="add-player">＋ Add First Player</button>
+              <button class="btn btn-primary dm-only" data-action="add-player">＋ Add First Player</button>
             </div>
           ` : `
             <div class="grid-2">
@@ -2191,9 +2191,10 @@
                     </div>
 
                     <div class="kid-toggles">
-                      <button class="toggle-chip ${p.inspiration ? 'lit-gold' : ''}" data-action="toggle-inspiration" data-id="${esc(p.id)}">
-                        ${p.inspiration ? '⭐ Inspiration: YES' : '☆ Give Inspiration'}
-                      </button>
+                      ${playerView
+                        ? (p.inspiration ? `<span class="toggle-chip lit-gold" style="cursor:default">⭐ Inspired!</span>` : '')
+                        : `<button class="toggle-chip ${p.inspiration ? 'lit-gold' : ''}" data-action="toggle-inspiration" data-id="${esc(p.id)}">${p.inspiration ? '⭐ Inspiration: YES' : '☆ Give Inspiration'}</button>`
+                      }
                       <button class="toggle-chip ${p.spotlight > 0 ? 'lit-purple' : ''} dm-only" data-action="inc-spotlight" data-id="${esc(p.id)}">
                         🌟 Spotlight: ${p.spotlight || 0} (+1)
                       </button>
@@ -2289,7 +2290,7 @@
               <div class="empty-state-icon">⚔️</div>
               <h3>Ready for Action!</h3>
               <p style="margin-bottom:14px;">Click <strong>Load Party</strong> to pull all your kids' characters in, then launch the <strong>🧸 Kid-Safe Encounter Builder</strong> or pick from <strong>${(DATA.monsters || []).length} built-in 2024 monster presets</strong>!</p>
-              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <div class="dm-only" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                 <button class="btn btn-primary" data-action="load-party-init">🛡️ Load Party into Initiative</button>
                 <button class="btn btn-accent" data-action="open-encounter-builder">🧸 Kid-Safe Encounter Builder</button>
                 <button class="btn" data-action="add-monster">👾 Add Monster / Preset</button>
@@ -2362,14 +2363,14 @@
             <div class="filter-bar">
               ${statuses.map(s => `<button class="filter-pill ${filterState.locations === s ? 'active' : ''}" data-action="filter" data-group="locations" data-val="${esc(s)}">${esc(s)}</button>`).join('')}
             </div>
-            <button class="btn btn-primary" data-action="add-location">＋ Add Location</button>
+            <button class="btn btn-primary dm-only" data-action="add-location">＋ Add Location</button>
           </div>
           ${filtered.length === 0 ? `
             <div class="empty-state">
               <div class="empty-state-icon">🗺️</div>
               <h3>No locations here yet</h3>
               <p style="margin-bottom:14px;">Map out towns, enchanted forests, spooky castles, and cozy taverns—with read-aloud descriptions and secret DM notes.</p>
-              <button class="btn btn-primary" data-action="add-location">＋ Add Location</button>
+              <button class="btn btn-primary dm-only" data-action="add-location">＋ Add Location</button>
             </div>
           ` : `
             <div class="grid-2">
@@ -2385,7 +2386,7 @@
                   ${l.description ? `<div class="detail-box"><div class="detail-label">What the Players See &amp; Hear</div><div style="white-space:pre-line">${esc(l.description)}</div></div>` : ''}
                   ${l.notable ? `<div style="font-size:0.86rem"><strong>⭐ Notable Spots:</strong> ${esc(l.notable)}</div>` : ''}
                   ${l.secrets ? `<div class="detail-box dm-secret"><div class="detail-label">DM Secrets, Traps &amp; Treasure</div><div style="white-space:pre-line">${esc(l.secrets)}</div></div>` : ''}
-                  <div class="card-actions">
+                  <div class="card-actions dm-only">
                     <button class="btn btn-xs" data-action="edit-location" data-id="${esc(l.id)}">✏️ Edit</button>
                     <button class="btn btn-xs btn-danger" data-action="delete-location" data-id="${esc(l.id)}">Delete</button>
                   </div>
@@ -2407,14 +2408,14 @@
             <div class="filter-bar">
               ${disps.map(d => `<button class="filter-pill ${filterState.npcs === d ? 'active' : ''}" data-action="filter" data-group="npcs" data-val="${esc(d)}">${esc(d)}</button>`).join('')}
             </div>
-            <button class="btn btn-primary" data-action="add-npc">＋ Add NPC</button>
+            <button class="btn btn-primary dm-only" data-action="add-npc">＋ Add NPC</button>
           </div>
           ${filtered.length === 0 ? `
             <div class="empty-state">
               <div class="empty-state-icon">🧙</div>
               <h3>No NPCs found</h3>
               <p style="margin-bottom:14px;">Keep track of shopkeepers, talking animals, quest givers, and goofy villains—complete with voice &amp; quirk cues!</p>
-              <button class="btn btn-primary" data-action="add-npc">＋ Add NPC</button>
+              <button class="btn btn-primary dm-only" data-action="add-npc">＋ Add NPC</button>
             </div>
           ` : `
             <div class="grid-2">
@@ -2429,7 +2430,7 @@
                   </div>
                   ${n.voiceQuirk ? `<div class="detail-box"><div class="detail-label">🗣️ Voice &amp; Personality Quirk</div><div>${esc(n.voiceQuirk)}</div></div>` : ''}
                   ${n.notes ? `<p style="font-size:0.88rem; white-space:pre-line">${esc(n.notes)}</p>` : ''}
-                  <div class="card-actions">
+                  <div class="card-actions dm-only">
                     <button class="btn btn-xs" data-action="edit-npc" data-id="${esc(n.id)}">✏️ Edit</button>
                     <button class="btn btn-xs btn-danger" data-action="delete-npc" data-id="${esc(n.id)}">Delete</button>
                   </div>
@@ -2451,14 +2452,14 @@
             <div class="filter-bar">
               ${statuses.map(s => `<button class="filter-pill ${filterState.quests === s ? 'active' : ''}" data-action="filter" data-group="quests" data-val="${esc(s)}">${esc(s)}</button>`).join('')}
             </div>
-            <button class="btn btn-primary" data-action="add-quest">＋ Add Quest</button>
+            <button class="btn btn-primary dm-only" data-action="add-quest">＋ Add Quest</button>
           </div>
           ${filtered.length === 0 ? `
             <div class="empty-state">
               <div class="empty-state-icon">📜</div>
               <h3>No quests logged yet</h3>
               <p style="margin-bottom:14px;">Track main adventures, side-quests, interactive checklists, and rewards for your heroes.</p>
-              <button class="btn btn-primary" data-action="add-quest">＋ Add Quest</button>
+              <button class="btn btn-primary dm-only" data-action="add-quest">＋ Add Quest</button>
             </div>
           ` : `
             <div class="grid-2">
@@ -2487,7 +2488,7 @@
                         <div class="checklist">
                           ${objs.map(o => `
                             <label class="check-item ${o.done ? 'done' : ''}">
-                              <input type="checkbox" ${o.done ? 'checked' : ''} data-action="toggle-objective" data-qid="${esc(q.id)}" data-oid="${esc(o.id)}" />
+                              <input type="checkbox" ${o.done ? 'checked' : ''} ${playerView ? 'disabled' : ''} data-action="toggle-objective" data-qid="${esc(q.id)}" data-oid="${esc(o.id)}" />
                               <span>${esc(o.text)}</span>
                             </label>
                           `).join('')}
@@ -2495,7 +2496,7 @@
                       </div>
                     ` : ''}
                     ${q.reward ? `<div class="detail-box"><div class="detail-label">🎁 Reward</div><div>${esc(q.reward)}</div></div>` : ''}
-                    <div class="card-actions">
+                    <div class="card-actions dm-only">
                       <button class="btn btn-xs" data-action="edit-quest" data-id="${esc(q.id)}">✏️ Edit</button>
                       <button class="btn btn-xs btn-danger" data-action="delete-quest" data-id="${esc(q.id)}">Delete</button>
                     </div>
@@ -2516,14 +2517,14 @@
               <h2>Session Log &amp; "Previously On..." Recaps</h2>
               <div style="font-size:0.85rem; color:var(--text-muted)">Capture memorable kid moments and write quick recaps to read aloud next time.</div>
             </div>
-            <button class="btn btn-primary" data-action="add-session">＋ Log Session</button>
+            <button class="btn btn-primary dm-only" data-action="add-session">＋ Log Session</button>
           </div>
           ${sorted.length === 0 ? `
             <div class="empty-state">
               <div class="empty-state-icon">📖</div>
               <h3>The chronicle begins tomorrow!</h3>
               <p style="margin-bottom:14px;">After each session, jot down a 2-sentence recap, the funniest/coolest kid moments, and your cliffhanger for next time.</p>
-              <button class="btn btn-primary" data-action="add-session">＋ Log First Session</button>
+              <button class="btn btn-primary dm-only" data-action="add-session">＋ Log First Session</button>
             </div>
           ` : `
             <div style="display:flex; flex-direction:column; gap:14px;">
@@ -2535,7 +2536,7 @@
                       <span style="font-size:0.84rem; color:var(--text-muted); margin-left:8px;">📅 ${esc(s.date || 'No date')}</span>
                       <h3 style="font-family:var(--font-display); font-size:1.2rem; margin-top:4px;">${esc(s.title)}</h3>
                     </div>
-                    <div style="display:flex; gap:6px;">
+                    <div class="dm-only" style="display:flex; gap:6px;">
                       <button class="btn btn-xs" data-action="edit-session" data-id="${esc(s.id)}">✏️ Edit</button>
                       <button class="btn btn-xs btn-danger" data-action="delete-session" data-id="${esc(s.id)}">Delete</button>
                     </div>
@@ -3812,6 +3813,13 @@
           case 'toggle-player-view':
             playerView = !playerView;
             document.body.classList.toggle('player-view', playerView);
+            if (playerView) {
+              closeModal();
+              document.getElementById('toolsDrawer')?.classList.remove('open');
+              searchQuery = '';
+              const gs = document.getElementById('globalSearch');
+              if (gs) gs.value = '';
+            }
             const pvBtn = document.getElementById('playerViewBtn');
             if (pvBtn) {
               pvBtn.classList.toggle('btn-primary', playerView);
@@ -4329,6 +4337,7 @@
             render();
           }
         } else if (action === 'toggle-objective') {
+          if (playerView) return;
           const q = c.quests.find(x => x.id === el.dataset.qid);
           const o = q?.objectives?.find(x => x.id === el.dataset.oid);
           if (o) { o.done = el.checked; saveState(); render(); }
@@ -4391,6 +4400,13 @@
       applyTheme();
       renderDrawer();
       render();
+
+      // Register offline PWA service worker (HTTPS / localhost only so file:// stays error-free)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
     })();
   </script>
 </body>

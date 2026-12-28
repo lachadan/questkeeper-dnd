@@ -9,8 +9,8 @@ A zero-setup, offline-ready web application built for Dungeon Masters running D&
 ## What's Included
 - **🛡️ Players, Gold Pouches & Party Treasure Chest**: Player + character names, AC, HP quick buttons, Passive Perception, **Hero Gold Pouch**, shared **Party Treasure Chest** (with 1-click **Split Evenly**), Inspiration stars, Spotlight counter, conditions, pets/favorite moves, and loot.
 - **🏆 Adventure Milestones & Collectible Hero Badges**: Campaign milestone progress bar with **🎉 Party Level Up!** fanfare, plus 12 built-in kid-friendly Hero Badges (*Friend to Animals, Master of Riddles, Brave Shield, Silliest Plan That Worked*, etc.) and custom badges.
-- **🏪 Shop Generator & 540-Item Vault**:
-  - 540 items across *2024 PHB/DMG (SRD 5.2.1)*, *Xanathar's Guide*, *Xanathar's Lost Notes*, *Tasha's Cauldron*, *Animal Handler's Manual*, *The Amethyst Dragon's Hoard of Everything*, *Fizban's*, *Bigby's*, *Wild Beyond the Witchlight*, *Eberron / Frontiers of Eberron*, *Arcanis*, *Strixhaven*, *Ravnica*, *Wildemount*, *Griffon's Saddlebag*, and *Vault of Magic*.
+- **🏪 Shop Generator & 583-Item Vault**:
+  - 583 items across *2024 PHB/DMG (SRD 5.2.1)*, *Xanathar's Guide*, *Xanathar's Lost Notes*, *Tasha's Cauldron*, *Animal Handler's Manual*, *The Amethyst Dragon's Hoard of Everything*, *Fizban's*, *Bigby's*, *Wild Beyond the Witchlight*, *Eberron / Frontiers of Eberron*, *Arcanis*, *Strixhaven*, *Ravnica*, *Wildemount*, *Griffon's Saddlebag*, and *Vault of Magic*.
   - **🛒 Buy / Give** auto-deducts from a Hero's Gold Pouch, the Party Treasure Chest, or gives as Free Quest Loot!
   - **📥 Bulk / Notion Import** accepts CSV/TSV (Notion database exports) or JSON.
 - **🧸 One-Click Kid-Safe Encounter Builder & Initiative Tracker**: Pick party size, level, difficulty, and theme to generate balanced kid-safe encounters (with non-lethal/morale tips) and load straight into Initiative alongside 50 monster & companion stat presets.
