@@ -1,6 +1,6 @@
 // QuestKeeper Offline PWA Service Worker
 // Caches all core app assets so the GitHub Pages / Home Screen app works offline.
-const CACHE_NAME = 'questkeeper-v1';
+const CACHE_NAME = 'questkeeper-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

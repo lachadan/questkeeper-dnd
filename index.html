@@ -947,15 +947,202 @@
       .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
     }
 
+    .hero-print-sheet { display: none; }
+
     @media print {
+      @page { margin: 0.4in; }
       .sidebar, .topbar-tools, .mobile-menu-btn, .card-actions, .hp-controls, .btn, .drawer, .modal-backdrop, .toast, .banner-tip, .shop-controls-card, .tab-bar, .compendium-filters {
         display: none !important;
       }
-      body { background: #fff; color: #000; display: block; }
+      body { background: #fff; color: #000; display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .content { padding: 0; max-width: 100%; }
       .card, .shop-table-wrap { break-inside: avoid; box-shadow: none; border: 1px solid #bbb; }
       .shop-banner { background: #f4f4f4 !important; color: #000 !important; border: 1px solid #aaa; }
       .shop-banner h3 { color: #000 !important; }
+
+      /* Dedicated Printable Kid Hero Cards Layout */
+      body.printing-hero-cards .sidebar,
+      body.printing-hero-cards .main,
+      body.printing-hero-cards .drawer,
+      body.printing-hero-cards .modal-backdrop,
+      body.printing-hero-cards .toast {
+        display: none !important;
+      }
+      body.printing-hero-cards .hero-print-sheet {
+        display: flex !important;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+      }
+      .hero-print-card {
+        border: 2.5px solid #231e18;
+        border-radius: 14px;
+        padding: 15px 18px;
+        background: #fff;
+        color: #1c1917;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .hpc-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 2px solid #d6cbb8;
+        padding-bottom: 10px;
+        margin-bottom: 11px;
+      }
+      .hpc-id {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .hpc-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        border: 2px solid #2d6a4f;
+        background: #e3f2eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.9rem;
+        flex-shrink: 0;
+      }
+      .hpc-name {
+        font-family: Georgia, serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+      .hpc-meta {
+        font-size: 0.88rem;
+        color: #444;
+        margin-top: 2px;
+      }
+      .hpc-campaign {
+        text-align: right;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: #555;
+        font-weight: 700;
+      }
+      .hpc-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 11px;
+      }
+      .hpc-stat-box {
+        border: 1.5px solid #231e18;
+        border-radius: 10px;
+        padding: 6px 8px;
+        text-align: center;
+        background: #faf7f0;
+      }
+      .hpc-stat-lbl {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        color: #555;
+      }
+      .hpc-stat-val {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-top: 1px;
+      }
+      .hpc-hp-tracker {
+        border: 1.5px solid #b9382c;
+        border-radius: 10px;
+        padding: 8px 11px;
+        margin-bottom: 10px;
+        background: #fff9f8;
+      }
+      .hpc-hp-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      .hpc-hearts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .hpc-heart-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border: 1.5px solid #b9382c;
+        border-radius: 5px;
+        font-size: 0.78rem;
+        color: #b9382c;
+        background: #fff;
+      }
+      .hpc-mid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .hpc-pill-box {
+        border: 1.5px solid #c58422;
+        border-radius: 9px;
+        padding: 7px 10px;
+        background: #fdf8eb;
+        font-size: 0.84rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .hpc-lower {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .hpc-panel {
+        border: 1.5px solid #c8b89a;
+        border-radius: 10px;
+        padding: 8px 10px;
+        background: #fff;
+        font-size: 0.82rem;
+      }
+      .hpc-panel-title {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 800;
+        color: #2d6a4f;
+        margin-bottom: 4px;
+      }
+      .hpc-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+      }
+      .hpc-badge {
+        display: inline-block;
+        padding: 2px 7px;
+        border: 1px solid #6b46c1;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #4c2d99;
+        background: #f5f0ff;
+      }
+      .hpc-write-line {
+        border-bottom: 1px dashed #999;
+        height: 18px;
+        margin-top: 3px;
+      }
     }
   </style>
 </head>
@@ -1050,6 +1237,9 @@
 
     <main class="content" id="appContent"></main>
   </div>
+
+  <!-- Dedicated Printable Kid Hero Cards Sheet (shown only during Hero Card print) -->
+  <section id="heroCardPrintSheet" class="hero-print-sheet" aria-hidden="true"></section>
 
   <!-- DM Tools Drawer (Dice / Sounds / Sparks / Quick Ref) -->
   <aside class="drawer" id="toolsDrawer">
@@ -1313,6 +1503,26 @@
           milestoneCurrent: 1,
           milestoneGoal: 3,
           shops: [],
+          savedEncounters: [
+            {
+              id: uid(),
+              name: 'Goblin Campfire Chase',
+              locationName: 'The Whispering Woods',
+              sessionTitle: 'Session 0 — Heroes Assemble!',
+              difficulty: 'standard',
+              theme: 'goblin',
+              partySize: 3,
+              partyLevel: 1,
+              budget: 210,
+              spent: 150,
+              totalFoes: 3,
+              groups: [
+                { count: 2, monster: { name: 'Goblin Warrior', cr: '1/4', hp: 10, ac: 15, initMod: 2, speed: '30 ft', notes: 'Scimitar +4 (1d6+2) or Shortbow +4 (1d6+2). Nimble Escape (BA Disengage/Hide).' } },
+                { count: 1, monster: { name: 'Wolf', cr: '1/4', hp: 11, ac: 12, initMod: 2, speed: '40 ft', notes: 'Pack Tactics. Bite +4 (1d6+2) and knocks Prone.' } }
+              ],
+              twist: 'Non-Combat Out: Offer the foes tasty snacks, shiny buttons, or a good riddle to calm them down and make new friends!'
+            }
+          ],
           initiative: { round: 1, activeIndex: 0, combatants: [] }
         };
       }
@@ -1336,6 +1546,7 @@
           milestoneCurrent: 0,
           milestoneGoal: 3,
           shops: [],
+          savedEncounters: [],
           initiative: { round: 1, activeIndex: 0, combatants: [] }
         };
       }
@@ -1413,6 +1624,7 @@
         }
         if (!c.initiative) c.initiative = { round: 1, activeIndex: 0, combatants: [] };
         if (!Array.isArray(c.shops)) c.shops = [];
+        if (!Array.isArray(c.savedEncounters)) c.savedEncounters = [];
         if (typeof c.partyGold !== 'number') c.partyGold = 0;
         if (typeof c.milestoneCurrent !== 'number') c.milestoneCurrent = 0;
         if (typeof c.milestoneGoal !== 'number' || c.milestoneGoal < 1) c.milestoneGoal = 3;
@@ -1455,6 +1667,189 @@
             </div>
           </div>
         `;
+      }
+
+      function encounterDiffLabel(d) {
+        if (d === 'boss') return { cls: 'badge-red', label: 'Boss Battle' };
+        if (d === 'easy') return { cls: 'badge-blue', label: 'Easy Warmup' };
+        return { cls: 'badge-green', label: 'Balanced' };
+      }
+
+      function encounterRosterText(enc) {
+        return (enc.groups || []).map(g => `${g.count}× ${g.monster.name}`).join(', ');
+      }
+
+      function launchEncounterIntoInitiative(c, enc, opts = {}) {
+        const { includeParty = true, askReplace = false } = opts;
+        if (!enc || !Array.isArray(enc.groups) || !enc.groups.length) return;
+        const existingFoes = c.initiative.combatants.filter(x => !x.isPlayer);
+        if (askReplace && existingFoes.length > 0) {
+          if (confirm(`Initiative already has ${existingFoes.length} foe(s). Replace existing foes with "${enc.name || 'this encounter'}"? (Click Cancel to add alongside them.)`)) {
+            c.initiative.combatants = c.initiative.combatants.filter(x => x.isPlayer);
+            c.initiative.round = 1;
+            c.initiative.activeIndex = 0;
+          }
+        }
+        if (includeParty) {
+          c.players.forEach(p => {
+            if (!c.initiative.combatants.some(x => x.playerId === p.id)) {
+              const mod = parseInt(p.initMod, 10) || 0;
+              c.initiative.combatants.push({
+                id: uid(), playerId: p.id, isPlayer: true, name: p.charName, playerName: p.playerName,
+                hp: p.hp, maxHp: p.maxHp, ac: p.ac, initMod: mod,
+                initiative: Math.floor(Math.random() * 20) + 1 + mod, notes: ''
+              });
+            }
+          });
+        }
+        let addedFoes = 0;
+        enc.groups.forEach(g => {
+          for (let i = 1; i <= g.count; i++) {
+            const m = g.monster;
+            const mod = parseInt(m.initMod, 10) || 0;
+            c.initiative.combatants.push({
+              id: uid(), isPlayer: false, name: g.count > 1 ? `${m.name} ${i}` : m.name,
+              playerName: '', hp: m.hp, maxHp: m.hp, ac: m.ac, initMod: mod,
+              initiative: Math.floor(Math.random() * 20) + 1 + mod,
+              notes: `CR ${m.cr} • ${m.notes || ''}`
+            });
+            addedFoes++;
+          }
+        });
+        sortCombatants(c);
+        currentView = 'initiative';
+        FX.playSound('roar');
+        saveState();
+        render();
+        showToast(`⚔️ Launched "${enc.name || 'Encounter'}" (${addedFoes} foe${addedFoes === 1 ? '' : 's'}) into Initiative!`);
+      }
+
+      function renderLinkedEncountersBox(encs) {
+        if (!encs || !encs.length) return '';
+        return `
+          <div class="detail-box dm-only" style="border-left-color:var(--danger);">
+            <div class="detail-label">⚔️ Prepped Encounters (${encs.length})</div>
+            <div style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
+              ${encs.map(enc => {
+                const diff = encounterDiffLabel(enc.difficulty);
+                return `
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px 10px;">
+                    <div style="min-width:0; flex:1;">
+                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <strong style="font-size:0.86rem;">${esc(enc.name)}</strong>
+                        <span class="badge ${diff.cls}">${diff.label}</span>
+                        <span style="font-size:0.75rem; color:var(--text-muted);">${enc.spent || 0} XP</span>
+                      </div>
+                      <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${esc(encounterRosterText(enc))}</div>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                      <button class="btn btn-xs btn-primary" data-action="launch-saved-encounter" data-id="${esc(enc.id)}">⚔️ Launch</button>
+                      <button class="btn btn-xs btn-danger" data-action="delete-saved-encounter" data-id="${esc(enc.id)}" title="Remove saved encounter">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function printHeroCards(players) {
+        const c = getCampaign();
+        const sheet = document.getElementById('heroCardPrintSheet');
+        if (!sheet || !players || !players.length) {
+          showToast('Add a hero first to print Hero Cards!');
+          return;
+        }
+        sheet.innerHTML = players.map(p => {
+          const maxHp = Math.max(1, parseInt(p.maxHp, 10) || 10);
+          const heartCount = maxHp <= 30 ? maxHp : 20;
+          const heartsHtml = Array.from({ length: heartCount }, () => '<span class="hpc-heart-box">♡</span>').join('');
+          const initStr = `${Number(p.initMod) >= 0 ? '+' : ''}${p.initMod || 0}`;
+          const badges = Array.isArray(p.badges) ? p.badges : [];
+          return `
+            <article class="hero-print-card">
+              <div class="hpc-top">
+                <div class="hpc-id">
+                  <div class="hpc-avatar">${esc(p.avatar || '🛡️')}</div>
+                  <div>
+                    <div class="hpc-name">${esc(p.charName)}</div>
+                    <div class="hpc-meta"><strong>Player:</strong> ${esc(p.playerName)} • Level ${esc(p.level)} ${esc(p.species)} ${esc(p.charClass)}</div>
+                  </div>
+                </div>
+                <div class="hpc-campaign">
+                  ⚔️ QuestKeeper Hero Card<br/>
+                  <span>${esc(c.name)}</span>
+                </div>
+              </div>
+
+              <div class="hpc-stats">
+                <div class="hpc-stat-box">
+                  <div class="hpc-stat-lbl">🛡️ Armor Class</div>
+                  <div class="hpc-stat-val">${esc(p.ac)}</div>
+                </div>
+                <div class="hpc-stat-box">
+                  <div class="hpc-stat-lbl">❤️ Max HP</div>
+                  <div class="hpc-stat-val">${maxHp}</div>
+                </div>
+                <div class="hpc-stat-box">
+                  <div class="hpc-stat-lbl">👁️ Pass. Perc.</div>
+                  <div class="hpc-stat-val">${esc(p.pp)}</div>
+                </div>
+                <div class="hpc-stat-box">
+                  <div class="hpc-stat-lbl">⚡ Init / 🥾 Speed</div>
+                  <div class="hpc-stat-val" style="font-size:1.05rem;">${esc(initStr)} • ${esc(p.speed || '30 ft')}</div>
+                </div>
+              </div>
+
+              <div class="hpc-hp-tracker">
+                <div class="hpc-hp-head">
+                  <span>❤️ Hit Points Tracker (Color or cross off hearts!)</span>
+                  <span>Current HP: ________ / ${maxHp}</span>
+                </div>
+                <div class="hpc-hearts">${heartsHtml}</div>
+              </div>
+
+              <div class="hpc-mid">
+                <div class="hpc-pill-box">
+                  <strong>⭐ Inspiration Star</strong>
+                  <span>${p.inspiration ? '☑ Ready to Use!' : '☐ Ready to Use!'}</span>
+                </div>
+                <div class="hpc-pill-box">
+                  <strong>🪙 Gold Pouch: ${(p.gold || 0).toLocaleString()} gp</strong>
+                  <span>New: _______ gp</span>
+                </div>
+              </div>
+
+              <div class="hpc-lower">
+                <div class="hpc-panel">
+                  <div class="hpc-panel-title">🐾 Pet / Signature Move / Favorite Thing</div>
+                  <div style="margin-bottom:8px;">${p.favoriteThing ? esc(p.favoriteThing) : '<span style="color:#777">Write your hero\'s coolest move or pet!</span>'}</div>
+                  <div class="hpc-panel-title">🏅 Earned Hero Badges</div>
+                  ${badges.length
+                    ? `<div class="hpc-badges">${badges.map(b => `<span class="hpc-badge">${esc(b.icon || '🏅')} ${esc(b.name)}</span>`).join('')}</div>`
+                    : `<div style="color:#777; font-size:0.78rem;">Earn badges for teamwork, riddles &amp; epic plans!</div>`
+                  }
+                  <div class="hpc-write-line"></div>
+                </div>
+                <div class="hpc-panel">
+                  <div class="hpc-panel-title">🎒 Cool Loot &amp; Gear</div>
+                  <div style="white-space:pre-line;">${p.inventory ? esc(p.inventory) : '<span style="color:#777">Backpack ready for adventure!</span>'}</div>
+                  <div class="hpc-write-line"></div>
+                  <div class="hpc-write-line"></div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        document.body.classList.add('printing-hero-cards');
+        const cleanup = () => {
+          document.body.classList.remove('printing-hero-cards');
+          sheet.innerHTML = '';
+        };
+        window.addEventListener('afterprint', cleanup, { once: true });
+        window.print();
       }
 
       function getAllItems() {
@@ -2093,10 +2488,13 @@
               <h2>Party Roster (${c.players.length})</h2>
               <div style="font-size:0.85rem; color:var(--text-muted)">Track HP, Gold, Hero Badges, Inspiration stars, spotlight moments, pets, and loot.</div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;" class="dm-only">
-              ${c.players.length ? `<button class="btn" data-action="long-rest">⛺ Long Rest (Heal All)</button>` : ''}
-              ${c.players.length ? `<button class="btn" data-action="reset-spotlight">🌟 Reset Spotlight</button>` : ''}
-              <button class="btn btn-primary" data-action="add-player">＋ Add Player / Character</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              ${c.players.length ? `<button class="btn" data-action="print-hero-cards" title="Print kid-friendly Hero Reference Cards">🖨️ Print Hero Cards</button>` : ''}
+              <div style="display:flex; gap:8px; flex-wrap:wrap;" class="dm-only">
+                ${c.players.length ? `<button class="btn" data-action="long-rest">⛺ Long Rest (Heal All)</button>` : ''}
+                ${c.players.length ? `<button class="btn" data-action="reset-spotlight">🌟 Reset Spotlight</button>` : ''}
+                <button class="btn btn-primary" data-action="add-player">＋ Add Player / Character</button>
+              </div>
             </div>
           </div>
 
@@ -2141,7 +2539,10 @@
                           <div class="char-meta">Level ${esc(p.level)} ${esc(p.species)} ${esc(p.charClass)}</div>
                         </div>
                       </div>
-                      <button class="btn btn-xs dm-only" data-action="edit-player" data-id="${esc(p.id)}">✏️ Edit</button>
+                      <div style="display:flex; gap:5px; flex-shrink:0;">
+                        <button class="btn btn-xs" data-action="print-single-hero-card" data-id="${esc(p.id)}" title="Print Kid Hero Card">🖨️ Card</button>
+                        <button class="btn btn-xs dm-only" data-action="edit-player" data-id="${esc(p.id)}">✏️ Edit</button>
+                      </div>
                     </div>
 
                     <div class="stat-boxes">
@@ -2349,6 +2750,44 @@
               }).join('')}
             </div>
           `}
+
+          ${(c.savedEncounters || []).length ? `
+            <div class="dm-only" style="margin-top:24px;">
+              <div class="section-header">
+                <h2>📋 Prepped Campaign Encounters (${c.savedEncounters.length})</h2>
+                <button class="btn btn-sm btn-accent" data-action="open-encounter-builder">＋ Prep Another</button>
+              </div>
+              <div class="grid-3">
+                ${c.savedEncounters.map(enc => {
+                  const diff = encounterDiffLabel(enc.difficulty);
+                  return `
+                    <div class="card" style="padding:14px;">
+                      <div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                          <strong style="font-family:var(--font-display); font-size:1.05rem;">⚔️ ${esc(enc.name)}</strong>
+                          <span class="badge ${diff.cls}">${diff.label}</span>
+                        </div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">
+                          ${esc(encounterRosterText(enc))} • ${enc.spent || 0} XP
+                        </div>
+                        ${(enc.locationName || enc.sessionTitle) ? `
+                          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+                            ${enc.locationName ? `<span class="badge badge-blue">📍 ${esc(enc.locationName)}</span>` : ''}
+                            ${enc.sessionTitle ? `<span class="badge badge-gold">📖 ${esc(enc.sessionTitle)}</span>` : ''}
+                          </div>
+                        ` : ''}
+                        ${enc.twist ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">🧸 ${esc(enc.twist)}</div>` : ''}
+                      </div>
+                      <div style="display:flex; gap:6px; margin-top:auto;">
+                        <button class="btn btn-xs btn-primary" data-action="launch-saved-encounter" data-id="${esc(enc.id)}">⚔️ Launch into Initiative</button>
+                        <button class="btn btn-xs btn-danger" data-action="delete-saved-encounter" data-id="${esc(enc.id)}">Delete</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
         `;
       }
 
@@ -2374,24 +2813,29 @@
             </div>
           ` : `
             <div class="grid-2">
-              ${filtered.map(l => `
-                <div class="card">
-                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-                    <div>
-                      <h3 style="font-family:var(--font-display); font-size:1.15rem;">📍 ${esc(l.name)}</h3>
-                      <div style="font-size:0.82rem; color:var(--text-muted)">${esc(l.type || 'Location')}</div>
+              ${filtered.map(l => {
+                const locEncs = (c.savedEncounters || []).filter(e => e.locationName === l.name);
+                return `
+                  <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                      <div>
+                        <h3 style="font-family:var(--font-display); font-size:1.15rem;">📍 ${esc(l.name)}</h3>
+                        <div style="font-size:0.82rem; color:var(--text-muted)">${esc(l.type || 'Location')}</div>
+                      </div>
+                      <span class="badge ${statusBadge(l.status)}">${esc(l.status)}</span>
                     </div>
-                    <span class="badge ${statusBadge(l.status)}">${esc(l.status)}</span>
+                    ${l.description ? `<div class="detail-box"><div class="detail-label">What the Players See &amp; Hear</div><div style="white-space:pre-line">${esc(l.description)}</div></div>` : ''}
+                    ${l.notable ? `<div style="font-size:0.86rem"><strong>⭐ Notable Spots:</strong> ${esc(l.notable)}</div>` : ''}
+                    ${l.secrets ? `<div class="detail-box dm-secret"><div class="detail-label">DM Secrets, Traps &amp; Treasure</div><div style="white-space:pre-line">${esc(l.secrets)}</div></div>` : ''}
+                    ${renderLinkedEncountersBox(locEncs)}
+                    <div class="card-actions dm-only">
+                      <button class="btn btn-xs btn-accent" data-action="prep-encounter" data-locname="${esc(l.name)}">⚔️ + Prep Encounter</button>
+                      <button class="btn btn-xs" data-action="edit-location" data-id="${esc(l.id)}">✏️ Edit</button>
+                      <button class="btn btn-xs btn-danger" data-action="delete-location" data-id="${esc(l.id)}">Delete</button>
+                    </div>
                   </div>
-                  ${l.description ? `<div class="detail-box"><div class="detail-label">What the Players See &amp; Hear</div><div style="white-space:pre-line">${esc(l.description)}</div></div>` : ''}
-                  ${l.notable ? `<div style="font-size:0.86rem"><strong>⭐ Notable Spots:</strong> ${esc(l.notable)}</div>` : ''}
-                  ${l.secrets ? `<div class="detail-box dm-secret"><div class="detail-label">DM Secrets, Traps &amp; Treasure</div><div style="white-space:pre-line">${esc(l.secrets)}</div></div>` : ''}
-                  <div class="card-actions dm-only">
-                    <button class="btn btn-xs" data-action="edit-location" data-id="${esc(l.id)}">✏️ Edit</button>
-                    <button class="btn btn-xs btn-danger" data-action="delete-location" data-id="${esc(l.id)}">Delete</button>
-                  </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           `}
         `;
@@ -2528,24 +2972,29 @@
             </div>
           ` : `
             <div style="display:flex; flex-direction:column; gap:14px;">
-              ${sorted.map(s => `
-                <div class="card">
-                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
-                    <div>
-                      <span class="badge badge-gold">Session #${esc(s.number)}</span>
-                      <span style="font-size:0.84rem; color:var(--text-muted); margin-left:8px;">📅 ${esc(s.date || 'No date')}</span>
-                      <h3 style="font-family:var(--font-display); font-size:1.2rem; margin-top:4px;">${esc(s.title)}</h3>
+              ${sorted.map(s => {
+                const sessEncs = (c.savedEncounters || []).filter(e => e.sessionTitle === s.title);
+                return `
+                  <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                      <div>
+                        <span class="badge badge-gold">Session #${esc(s.number)}</span>
+                        <span style="font-size:0.84rem; color:var(--text-muted); margin-left:8px;">📅 ${esc(s.date || 'No date')}</span>
+                        <h3 style="font-family:var(--font-display); font-size:1.2rem; margin-top:4px;">${esc(s.title)}</h3>
+                      </div>
+                      <div class="dm-only" style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-xs btn-accent" data-action="prep-encounter" data-sesstitle="${esc(s.title)}">⚔️ + Prep Encounter</button>
+                        <button class="btn btn-xs" data-action="edit-session" data-id="${esc(s.id)}">✏️ Edit</button>
+                        <button class="btn btn-xs btn-danger" data-action="delete-session" data-id="${esc(s.id)}">Delete</button>
+                      </div>
                     </div>
-                    <div class="dm-only" style="display:flex; gap:6px;">
-                      <button class="btn btn-xs" data-action="edit-session" data-id="${esc(s.id)}">✏️ Edit</button>
-                      <button class="btn btn-xs btn-danger" data-action="delete-session" data-id="${esc(s.id)}">Delete</button>
-                    </div>
+                    ${s.recap ? `<div class="detail-box"><div class="detail-label">📣 "Previously On..." Recap (Read Aloud)</div><div style="white-space:pre-line">${esc(s.recap)}</div></div>` : ''}
+                    ${s.moments ? `<div style="font-size:0.9rem"><strong>🌟 Favorite Moments / MVPs:</strong> ${esc(s.moments)}</div>` : ''}
+                    ${s.nextPrep ? `<div class="detail-box dm-secret"><div class="detail-label">🧭 Cliffhanger &amp; Next Session Prep</div><div style="white-space:pre-line">${esc(s.nextPrep)}</div></div>` : ''}
+                    ${renderLinkedEncountersBox(sessEncs)}
                   </div>
-                  ${s.recap ? `<div class="detail-box"><div class="detail-label">📣 "Previously On..." Recap (Read Aloud)</div><div style="white-space:pre-line">${esc(s.recap)}</div></div>` : ''}
-                  ${s.moments ? `<div style="font-size:0.9rem"><strong>🌟 Favorite Moments / MVPs:</strong> ${esc(s.moments)}</div>` : ''}
-                  ${s.nextPrep ? `<div class="detail-box dm-secret"><div class="detail-label">🧭 Cliffhanger &amp; Next Session Prep</div><div style="white-space:pre-line">${esc(s.nextPrep)}</div></div>` : ''}
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           `}
         `;
@@ -2964,7 +3413,7 @@
         });
       }
 
-      function openEncounterBuilderModal() {
+      function openEncounterBuilderModal(prefill = {}) {
         const c = getCampaign();
         if (c.players.length) {
           encConfig.partySize = c.players.length;
@@ -3024,41 +3473,44 @@
               </select>
             </div>
           </div>
-          <button type="button" class="btn" data-action="reroll-encounter">🎲 Roll Different Encounter</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" data-action="reroll-encounter">🎲 Roll Different Encounter</button>
+            <button type="button" class="btn btn-accent" data-action="save-encounter-preset">💾 Save to Campaign Prep</button>
+          </div>
           <div id="encPreviewMount">${renderEncPreview(lastEncounter)}</div>
+          <div class="detail-box" style="margin-top:2px;">
+            <div class="detail-label">📋 Prep Ahead (Optional — Attach to Location or Session)</div>
+            <div class="form-grid" style="margin-top:6px;">
+              <div class="field full">
+                <label>Encounter Title</label>
+                <input id="encSaveTitle" name="encTitle" placeholder="e.g., Talking Moss Bridge Ambush (auto-named if blank)" />
+              </div>
+              <div class="field">
+                <label>Link to Location</label>
+                <select id="encLinkLoc" name="locationName">
+                  <option value="">— Any Location —</option>
+                  ${c.locations.map(l => `<option value="${esc(l.name)}" ${prefill.locationName === l.name ? 'selected' : ''}>📍 ${esc(l.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Link to Session</label>
+                <select id="encLinkSess" name="sessionTitle">
+                  <option value="">— Any Session —</option>
+                  ${c.sessions.map(s => `<option value="${esc(s.title)}" ${prefill.sessionTitle === s.title ? 'selected' : ''}>📖 #${esc(s.number)}: ${esc(s.title)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
           <label style="display:flex; align-items:center; gap:7px; font-size:0.84rem; font-weight:600; cursor:pointer;">
-            <input type="checkbox" name="includeParty" checked /> Also load Party into Initiative &amp; roll everyone's Initiative
+            <input type="checkbox" name="includeParty" checked /> Save &amp; Launch: also load Party into Initiative &amp; roll everyone's Initiative
           </label>
         `, (fd) => {
           if (!lastEncounter) return;
-          if (fd.get('includeParty') === 'on') {
-            c.players.forEach(p => {
-              if (!c.initiative.combatants.some(x => x.playerId === p.id)) {
-                const mod = parseInt(p.initMod, 10) || 0;
-                c.initiative.combatants.push({
-                  id: uid(), playerId: p.id, isPlayer: true, name: p.charName, playerName: p.playerName,
-                  hp: p.hp, maxHp: p.maxHp, ac: p.ac, initMod: mod,
-                  initiative: Math.floor(Math.random() * 20) + 1 + mod, notes: ''
-                });
-              }
-            });
-          }
-          lastEncounter.groups.forEach(g => {
-            for (let i = 1; i <= g.count; i++) {
-              const m = g.monster;
-              c.initiative.combatants.push({
-                id: uid(), isPlayer: false, name: g.count > 1 ? `${m.name} ${i}` : m.name,
-                playerName: '', hp: m.hp, maxHp: m.hp, ac: m.ac, initMod: m.initMod,
-                initiative: Math.floor(Math.random() * 20) + 1 + m.initMod,
-                notes: `CR ${m.cr} • ${m.notes}`
-              });
-            }
+          const title = (fd.get('encTitle') || '').trim();
+          launchEncounterIntoInitiative(c, { ...lastEncounter, name: title || encounterRosterText(lastEncounter) }, {
+            includeParty: fd.get('includeParty') === 'on',
+            askReplace: false
           });
-          sortCombatants(c);
-          FX.playSound('roar');
-          saveState();
-          render();
-          showToast(`⚔️ Loaded ${lastEncounter.totalFoes} foes into Initiative!`);
         });
       }
 
@@ -3905,6 +4357,59 @@
           case 'open-encounter-builder':
             openEncounterBuilderModal();
             break;
+          case 'prep-encounter':
+            openEncounterBuilderModal({
+              locationName: el.dataset.locname || '',
+              sessionTitle: el.dataset.sesstitle || ''
+            });
+            break;
+          case 'save-encounter-preset': {
+            if (!lastEncounter) break;
+            const titleEl = document.getElementById('encSaveTitle');
+            const locEl = document.getElementById('encLinkLoc');
+            const sessEl = document.getElementById('encLinkSess');
+            const customTitle = (titleEl?.value || '').trim();
+            const fallbackTitle = (lastEncounter.groups || []).map(g => `${g.count}× ${g.monster.name}`).join(' + ') || 'Prepped Encounter';
+            const preset = {
+              id: uid(),
+              name: customTitle || fallbackTitle,
+              locationName: locEl?.value || '',
+              sessionTitle: sessEl?.value || '',
+              difficulty: lastEncounter.difficulty,
+              theme: lastEncounter.theme,
+              partySize: lastEncounter.partySize,
+              partyLevel: lastEncounter.partyLevel,
+              budget: lastEncounter.budget,
+              spent: lastEncounter.spent,
+              totalFoes: lastEncounter.totalFoes,
+              groups: (lastEncounter.groups || []).map(g => ({ count: g.count, monster: { ...g.monster } })),
+              twist: lastEncounter.twist || ''
+            };
+            c.savedEncounters.unshift(preset);
+            if (titleEl) titleEl.value = '';
+            FX.playSound('badge');
+            saveState();
+            render();
+            showToast(`💾 Saved "${preset.name}" to Campaign Prep!`);
+            break;
+          }
+          case 'launch-saved-encounter': {
+            const enc = (c.savedEncounters || []).find(x => x.id === el.dataset.id);
+            if (enc) {
+              launchEncounterIntoInitiative(c, enc, { includeParty: true, askReplace: true });
+            }
+            break;
+          }
+          case 'delete-saved-encounter': {
+            const enc = (c.savedEncounters || []).find(x => x.id === el.dataset.id);
+            if (enc && confirm(`Delete prepped encounter "${enc.name}"?`)) {
+              c.savedEncounters = c.savedEncounters.filter(x => x.id !== enc.id);
+              saveState();
+              render();
+              showToast('Prepped encounter deleted.');
+            }
+            break;
+          }
           case 'reroll-encounter': {
             encConfig.partySize = parseInt(document.getElementById('encSize')?.value, 10) || 4;
             encConfig.partyLevel = parseInt(document.getElementById('encLevel')?.value, 10) || 1;
@@ -4076,6 +4581,14 @@
             saveState();
             break;
           case 'print-view': window.print(); break;
+          case 'print-hero-cards':
+            printHeroCards(c.players);
+            break;
+          case 'print-single-hero-card': {
+            const p = c.players.find(x => x.id === el.dataset.id);
+            if (p) printHeroCards([p]);
+            break;
+          }
           case 'export-data': {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
